@@ -18,7 +18,7 @@
 
 | Step | Action |
 | --- | --- |
-| 1 | Create an **AI agent** key under **AI Agents → API keys** with the minimum scopes (never `*` on production keys). |
+| 1 | Create an **AI agent** key under **Settings → Integrations → API keys** with the minimum scopes (never `*` on production keys). |
 | 2 | Point the MCP client at `https://<your-site>/mcp` with `Authorization: Bearer gp_…`, or run `gorun mcp --key gp_…` (stdio). |
 | 3 | Humans decide sensitive calls under **AI Agents → Approvals**; the agent polls `check_approval`. |
 | 4 | Use a separate **REST API** key for `/api/v1` scripts; agent keys are refused there (`403 agent_key_not_allowed`). |
@@ -57,7 +57,7 @@ MCP uses **API keys only**: `Authorization: Bearer gp_…`. Session cookies are 
 without a bearer key gets HTTP 401 with a JSON-RPC error body and `WWW-Authenticate: Bearer`.
 An invalid, revoked or expired key gets HTTP 401.
 
-Create keys in **AI Agents → API keys** (`/admin/agents/keys`, permission `api_keys.manage`). A key acts
+Create keys in **Settings → Integrations → API keys** (`/admin/agents/keys`, permission `api_keys.manage`). A key acts
 as its owner: it can never do more than the owner's role allows, and only what its **scopes** list
 (`*` = all of the owner's permissions).
 
@@ -98,7 +98,7 @@ public `Host` header.
 | `themes.manage` | List and read templates, save template **drafts** |
 | `audit.read` | `get_logs` (own audit rows only; IPs omitted) |
 | `system.health` | Admin health screens and REST job/audit listings (not `get_logs`) |
-| `settings.manage` | `update_settings` (sensitive; site identity and SEO keys only, see below); `list_services`, `get_service`, `set_service` (sensitive) |
+| `settings.manage` | `update_settings` (sensitive; site identity and SEO keys only, see below); `list_connections`, `list_services`, `get_service`, `set_service` (sensitive) |
 | `system.capability_test` | `test_service` |
 | `migrations.run` | Migration preview and status (when the WordPress migrator is installed) |
 | `commerce.manage` | `list_products` (when commerce is installed) |
@@ -141,7 +141,7 @@ command exits with an error). Example: `claude mcp add --transport http gorun "h
 | `templates` | `list_templates`, `get_template`, `create_template_draft` |
 | `site` | `get_site_structure`, `get_logs` |
 | `settings` | `update_settings` |
-| `services` | `list_services`, `get_service`, `set_service`, `test_service` |
+| `services` | `list_connections`, `list_services`, `get_service`, `set_service`, `test_service` |
 | `migration` | `preview_migration`, `get_migration_status` (WordPress migrator installed) |
 | `commerce` | `list_products` (commerce installed) |
 | `canvas` | `list_canvases`, `get_canvas`, `list_canvas_pending_runs`, `get_canvas_context`, `get_canvas_source`, `request_canvas_run`, `append_canvas_result` |
@@ -202,6 +202,7 @@ and comment statuses, filter operators, order direction, field types, builder pu
 | `get_logs` | audit.read | | Own audit tail only (`limit` ≤ 200, optional `action`; IPs stripped). Site-wide failed/dead jobs stay on `system.health` (admin / `GET /api/v1/jobs`). |
 | `update_settings` | settings.manage | **yes** | `{"settings":{"site.title":"…"}}`. Allowed keys: `site.title`, `site.tagline`, `site.locale`, `site.timezone`, `site.logo`, `site.logo_dark`, `site.logo_light` and `site.icon` (each an existing media id or empty), `contact.email`, `site.posts_per_page` (1–100; a number or numeric string, stored as a number), `seo.title_template`, `seo.default_description`, `seo.default_og_image`, `seo.robots_txt`. String values, validated with the same rules as the admin pages. All keys are saved in one transaction, or none are. `site.content_locales`, `site.base_url`, `site.theme` and `site.front_page` stay admin-only. A `site.locale` update must select an already configured public content language and is checked inside the write transaction. |
 | `list_services` | settings.manage | | The six services (mail, storage, chat, analytics, backups, metricool) with their status: `state` (`off`, `configured`, `incomplete`), `missing`, `fields`, `secret_set`. Never a secret's value ([SERVICES.md](SERVICES.md)) |
+| `list_connections` | settings.manage | | Saved AI, MCP and S3 profiles with credential presence, test status and an `edit_url` for entering credentials in the signed-in admin. Use `directory_url` to create a profile. |
 | `get_service` | settings.manage | | One service's status by `name` |
 | `set_service` | settings.manage | **yes** | `{"name":"mail","values":{"host":"…","port":465}}`: changes only the given fields (strings, numbers or booleans), validated like the admin; nothing is saved if one is invalid. A key naming a secret (`password`, `api_key`, `keys`), or any key that is not one of the service's fields (`secret_key`, `resend_api_key`, …), is refused with `validation_failed` before the call is parked, so no secret is ever stored with an approval or shown in its preview. Answers `{"status":…}`, plus `needs_secret` (`link`, `expires_at`, `cli`) when the service is `incomplete` for want of its secret: the [one-time link](#one-time-secret-link) is made for the key's owner and is absolute on the site's base URL. Values that can only be saved with the secret (storage on a new bucket) are not saved: they are held with the link and applied with the secret (`pending: true`). An approved call's stored result (and `check_approval`) has the link redacted, with a `note` to call `set_service` again for a fresh one. The approvals page shows the fields and their new values. Audited `service.update` with `via: mcp` |
 | `test_service` | system.capability_test | | The service's safe test by `name`, recorded as its `last_test`: mail sends one test message to the key owner's own address; storage puts, reads back and deletes a small object on each bound bucket and names the failing `step` (`auth`, `bucket_missing`, `unreachable`, `write`, `read`, `delete`); metricool reads the brand list (`step` `credential` or `brand`); chat, analytics and backups say `no test` |
@@ -457,7 +458,7 @@ log. An approved execution is logged again with `executed: true`, `approval_id`,
 
 ## Client configuration
 
-The admin fills these in for you. Creating a key under **AI Agents → API keys** shows a **Connect your
+The admin fills these in for you. Creating a key under **Settings → Integrations → API keys** shows a **Connect your
 agent** panel with the three snippets below, ready to copy with this site's URL (the `site.base_url`
 setting, else the address you opened the admin on) and the new key. The key is shown only on that
 page; afterwards each key's row keeps the same panel with `gp_…` in place of the secret. **Test

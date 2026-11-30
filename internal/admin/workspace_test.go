@@ -16,7 +16,7 @@ func TestFilterNavForWorkspace(t *testing.T) {
 		{ID: "settings", Group: "settings"},
 		{ID: "settings.workspace", Group: "settings"},
 		{ID: "canvases"},
-		{ID: "agents.keys", Group: "agents"},
+		{ID: "agents.keys", Group: "integrations"},
 		{ID: "commerce.products", Group: "commerce"},
 		{ID: "agents.audit", Group: "system"},
 		{ID: "settings.connections", Group: "integrations"},

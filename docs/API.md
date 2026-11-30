@@ -16,7 +16,7 @@ modules register, and served at `GET /api/v1/openapi.json`. The interactive refe
 
 ## Authentication
 
-- **API key.** `Authorization: Bearer gp_…`, created in the admin under **AI Agents → API keys**
+- **API key.** `Authorization: Bearer gp_…`, created in the admin under **Settings → Integrations → API keys**
   (`/admin/agents/keys`, permission `api_keys.manage`). A key acts as its owner: it never exceeds the owner's
   role, and only what its scopes list (`*` = all of the owner's permissions). Keys have a per-key rate limit
   (`rate_per_min`, default 60); over it the API answers `429 rate_limited` with `Retry-After`.

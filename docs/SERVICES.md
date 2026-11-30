@@ -2,6 +2,29 @@
 
 A site connects six services: `mail`, `storage`, `chat`, `analytics`, `backups` and `metricool`. Each one has the same shape on every surface (`gorun service`, the MCP `services` toolset, the REST API under `/api/v1/site/services` and `gorun info`): a list of fields, at most one secret, and a status.
 
+In the admin, open **Settings → Integrations** to find the provider settings, saved connection profiles and GoRun API or agent keys. Each page requires its own permissions.
+
+## Add a key to a saved connection
+
+Save the AI, MCP or S3 profile under **Integrations → Connections**, then run these commands on the GoRun host. Pass `--data DIR` if you use a custom data directory.
+
+```bash
+gorun connection list
+# Replace PROFILE_ID with the selected profile ID.
+(
+  if IFS= read -r -s -p 'Connection credential: ' credential; then
+    printf '\n' >&2
+    printf '%s\n' "$credential" | gorun connection set-secret PROFILE_ID --secret-stdin
+  fi
+)
+```
+
+For S3, enter `ACCESS_KEY:SECRET_KEY` on one line. GoRun encrypts the credentials and marks the profile untested. Run its test again and reapply it to any active destination that uses its own copy of the credentials.
+
+From MCP, call `list_connections` in the `services` toolset with `settings.manage`. The output shows each profile's ID, whether credentials are saved, its test status and a link to the signed-in admin editor. Open the link to enter the key. For a service such as mail or storage, use `set_service` to stage the non-secret fields and follow its one-time link when it returns one.
+
+To issue a **GoRun API or agent key** for a client, use **Integrations → API keys** or `gorun key create --help`.
+
 A status never contains a secret, only `secret_set` (true or false). Every change is audited as `service.update` with the field names only and `via` (`cli`, `mcp`, `api` or `admin`).
 
 ## Status

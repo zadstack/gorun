@@ -30,6 +30,7 @@ var (
 		"commerce": true,
 	}
 	simpleHiddenIDs = map[string]bool{
+		"agents.keys":          true,
 		"canvases":             true,
 		"workagents.workspace": true,
 		"agents.audit":         true,

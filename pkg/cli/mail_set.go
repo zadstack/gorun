@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"fmt"
 	"io"
 	"strconv"
 
@@ -57,9 +58,9 @@ func mailSetCmd(args []string, in io.Reader, out io.Writer) error {
 	var secret *string
 	switch {
 	case *secretStdin:
-		s, err := readServiceSecret(in)
+		s, err := readSecretLine(in)
 		if err != nil {
-			return err
+			return fmt.Errorf("service: %w", err)
 		}
 		secret = &s
 	case *clearSecret:

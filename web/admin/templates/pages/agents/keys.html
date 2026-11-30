@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="{{asset "agent-connect.css"}}">
 <div class="admin-contained admin-key-directory">
 {{template "partials/page-header" (dict "Title" (t "admin.keys.title") "Subtitle" (t "admin.keys.subtitle") "Action" "#key-create" "ActionLabel" (t "admin.keys.new") "ActionIcon" "plus" "ActionHook" (dataAttr "key-create-open"))}}
+{{if can "settings.manage"}}<div class="mb-4">{{template "partials/integration-navigation" "keys"}}</div>{{end}}
 {{if .Plaintext}}
 <section role="status" class="mb-4 rounded border border-green bg-green-soft p-4" x-data="{ copied: false }" data-key-created hx-history="false">
   <h2 class="text-base font-bold text-green mb-1">{{t "admin.keys.created_title"}}</h2>

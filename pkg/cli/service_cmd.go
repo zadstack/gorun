@@ -117,9 +117,9 @@ func serviceCmd(args []string, in io.Reader, out io.Writer) error {
 	}
 	var secret *string
 	if a.secretStdin {
-		s, err := readServiceSecret(in)
+		s, err := readSecretLine(in)
 		if err != nil {
-			return err
+			return fmt.Errorf("service: %w", err)
 		}
 		secret = &s
 	}
@@ -165,15 +165,19 @@ func serviceCmd(args []string, in io.Reader, out io.Writer) error {
 	})
 }
 
-// readServiceSecret is the first line of stdin, trimmed; an empty line is refused.
-func readServiceSecret(in io.Reader) (string, error) {
-	line, err := bufio.NewReader(io.LimitReader(in, 8192)).ReadString('\n')
+// readSecretLine reads the first line of stdin without silently truncating it.
+func readSecretLine(in io.Reader) (string, error) {
+	const maxLine = 8192
+	line, err := bufio.NewReader(io.LimitReader(in, maxLine+1)).ReadString('\n')
 	if err != nil && !errors.Is(err, io.EOF) {
-		return "", errors.New("service: cannot read the secret from stdin")
+		return "", errors.New("cannot read the secret from stdin")
+	}
+	if len(line) > maxLine {
+		return "", errors.New("secret from stdin exceeds 8192 bytes")
 	}
 	s := strings.TrimSpace(line)
 	if s == "" {
-		return "", errors.New("service: --secret-stdin read an empty secret")
+		return "", errors.New("--secret-stdin read an empty secret")
 	}
 	return s, nil
 }
