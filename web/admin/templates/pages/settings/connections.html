@@ -43,7 +43,7 @@
 <th scope="col" data-connection-cell="storage" hidden>{{t "connectiontable.storage"}}</th>
 <th scope="col" data-connection-cell="protocol" hidden>{{t "connectiontable.test_details"}}</th>
 <th scope="col" data-connection-cell="identity" hidden>{{t "connectiontable.identity"}}</th>
-<th scope="col"><span class="sr-only">{{t "connectiontable.actions"}}</span></th>
+<th scope="col" aria-label="{{t "connectiontable.actions"}}"></th>
 </tr></thead><tbody>
 {{range .Rows}}
 {{$target := printf "/admin/settings/connections?edit=%s#connection-editor" .ID}}
