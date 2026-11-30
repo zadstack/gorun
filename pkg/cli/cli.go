@@ -101,6 +101,7 @@ commands:
   service       list | get <name> | set <name> key=value… [--secret-stdin] | test <name> [--to ADDR] |
                 run backups | off <name>: mail, storage, chat, analytics, backups, metricool as JSON;
                 the secret only from the first line of stdin, never printed (docs/SERVICES.md)
+  connection    list | set-secret ID --secret-stdin [--data DIR] (saved AI, MCP and S3 profiles)
   settings      recovery: settings get <key> | set <key> <json-or-string> | unset <key>
                 (validated like the admin, audited as system; no workers or themes needed)
 `
@@ -163,6 +164,8 @@ func runIO(args []string, in io.Reader, out io.Writer) error {
 		return mailCmd(args[1:], in, out)
 	case "service":
 		return serviceCmd(args[1:], in, out)
+	case "connection":
+		return connectionCmd(args[1:], in, out)
 	case "doctor":
 		return doctorCmd(args[1:], out)
 	case "export":

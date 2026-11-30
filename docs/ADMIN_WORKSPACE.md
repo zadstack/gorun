@@ -66,8 +66,9 @@ Every page has one visible owner in the shell, so a link never appears twice:
 |---|---|
 | Posts, pages, media, comments, taxonomies | **Content** tabs |
 | Site design, themes, template overrides, menus, SEO, redirects, analytics | **Website** tabs |
-| Canvases, approvals, API keys, agents and workflows | **Canvas & agents** tabs |
-| General settings, users and roles, connections and integrations, backups, health, jobs, updates | **Settings** tabs |
+| Canvases, approvals, agents and workflows | **Canvas & agents** tabs |
+| Provider settings, saved connections and API or agent keys | **Settings → Integrations** |
+| General settings, users and roles, backups, health, jobs, updates | **Settings** tabs |
 | Anything you pinned | **Quick access** in the sidebar and a dashboard panel (its tab hides) |
 
 The topbar holds search, **Commands** (Ctrl/⌘ K) and **View site**. The right rail (left in Arabic) holds agents only: the agents launcher and your agent shortcuts. On phones the agents launcher floats at the bottom and the sections open from the menu button. The dashboard ends with an administration directory listing the structure, settings, integrations and operations pages not already shown on it. The command palette reaches every page you may open.

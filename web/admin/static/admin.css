@@ -690,3 +690,18 @@ html[dir=rtl] .gp-palette-option[aria-selected=true] { box-shadow: inset -3px 0 
   .gp-palette-help { display: none; }
 }
 @media (forced-colors: active) { .gp-palette-option[aria-selected=true] { outline: 2px solid Highlight; outline-offset: -2px; } }
+
+.integration-tabs > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: clamp(.65rem, 1.5vw, 1.25rem);
+  border-block-end: 2px solid transparent;
+  color: var(--muted-foreground);
+}
+.integration-tabs > a:hover { color: var(--ink); }
+.integration-tabs > a[aria-current="page"] {
+  color: var(--primary);
+  border-block-end-color: var(--primary);
+  font-weight: 650;
+}

@@ -181,7 +181,7 @@ func declarePermissions(d *kernel.Deps) {
 func addNav(d *kernel.Deps) {
 	for _, n := range []kernel.NavItem{
 		{ID: "canvases", LabelKey: "admin.canvas.title", Icon: "layout-dashboard", Href: "/admin/canvases", Position: 15},
-		{ID: "agents.keys", LabelKey: "admin.nav.keys", Icon: "key-round", Href: "/admin/agents/keys", Permission: PermAPIKeys, Group: "agents", Position: 20},
+		{ID: "agents.keys", LabelKey: "admin.nav.keys", Icon: "key-round", Href: "/admin/agents/keys", Permission: PermAPIKeys, Group: "integrations", Position: 830},
 		{ID: "agents.audit", LabelKey: "admin.nav.audit", Icon: "scroll-text", Href: "/admin/agents/audit", Permission: PermHealth, Group: "system", Position: 930},
 		{ID: "settings.notifications", LabelKey: "notifydelivery.nav", Icon: "bell-ring", Href: "/admin/settings/notifications", Permission: PermSettings, Group: "integrations", Position: 815},
 		{ID: "storage", LabelKey: "admin.storage.title", Icon: "hard-drive", Href: "/admin/settings/storage", Permission: PermSettings, Group: "integrations", Position: 820},

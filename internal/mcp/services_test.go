@@ -12,6 +12,7 @@ import (
 	"github.com/zadstack/gorun/internal/admin"
 	"github.com/zadstack/gorun/internal/api/apitest"
 	"github.com/zadstack/gorun/internal/content"
+	"github.com/zadstack/gorun/internal/db"
 	"github.com/zadstack/gorun/internal/media"
 	"github.com/zadstack/gorun/internal/menus"
 	"github.com/zadstack/gorun/internal/services"
@@ -28,6 +29,32 @@ func newServicesEnv(t *testing.T) *env {
 	srv := httptest.NewServer(app.Handler)
 	t.Cleanup(srv.Close)
 	return &env{t: t, app: app, srv: srv, fake: fake}
+}
+
+func TestListConnectionsReturnsCredentialFreeEditLink(t *testing.T) {
+	e := newServicesEnv(t)
+	ctx := context.Background()
+	id := db.NewID()
+	const encrypted = "test-ciphertext"
+	if err := e.app.Deps.Settings.Set(ctx, "connections.profile."+id, map[string]string{
+		"id": id, "name": "Provider", "kind": "ai", "secret": encrypted,
+	}); err != nil {
+		t.Fatal(err)
+	}
+	limited := e.agent("content.view")
+	if contains(limited.toolNames(), "list_connections") {
+		t.Fatal("the connection directory requires settings.manage")
+	}
+	operator := e.agent("settings.manage")
+	result := operator.ok("list_connections", map[string]any{})
+	body, err := json.Marshal(result)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(string(body), encrypted) || !strings.Contains(string(body), "?edit="+id+"#connection-editor") ||
+		!strings.Contains(string(body), `"secret_set":true`) {
+		t.Fatal("expected a credential-free connection summary and an admin edit link")
+	}
 }
 
 // set_service parks for a human, and a secret given as a value is refused

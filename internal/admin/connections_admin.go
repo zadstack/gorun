@@ -38,6 +38,7 @@ type connectionsPage struct {
 	Metricool   metricoolConnectionSummary
 	Rows        []connectionView
 	Form        connectionView
+	New         bool
 	Error       string
 	AIEditToken string
 	ReloadURL   string
@@ -68,7 +69,7 @@ func (h *handlers) renderConnections(w http.ResponseWriter, r *http.Request, sta
 			summary.TestedAt = mv.TestedAt
 		}
 	}
-	data := connectionsPage{Metricool: summary, Form: viewConnection(form), Error: message, AIEditToken: generalEditToken(snap)}
+	data := connectionsPage{Metricool: summary, Form: viewConnection(form), New: r.URL.Query().Get("new") == "1", Error: message, AIEditToken: generalEditToken(snap)}
 	if strings.HasPrefix(r.URL.Path, "/admin/settings/storage/") {
 		data.ReloadURL = "/admin/settings/storage"
 		if status == 409 {
@@ -182,7 +183,7 @@ func (h *handlers) connectionsSave(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.SetFlash(w, "success", "admin.connections.saved")
-	redirect(w, r, "/admin/settings/connections")
+	redirect(w, r, connectionsAdminPath)
 }
 func (h *handlers) connectionAction(w http.ResponseWriter, r *http.Request) (connectionRecord, bool) {
 	if r.ParseForm() != nil {

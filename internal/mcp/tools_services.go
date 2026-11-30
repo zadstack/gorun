@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 
+	"github.com/zadstack/gorun/internal/admin"
 	"github.com/zadstack/gorun/internal/auth"
 	"github.com/zadstack/gorun/internal/kernel"
 	"github.com/zadstack/gorun/internal/services"
@@ -52,6 +53,18 @@ func (s *server) serviceTools(reg *services.Registry) []kernel.MCPTool {
 		return data
 	}
 	return []kernel.MCPTool{
+		{Name: "list_connections", Title: "List saved connections", Toolset: kernel.MCPToolsetServices, ReadOnly: true, Idempotent: true, Scopes: []string{scopeSettings}, Input: struct{}{},
+			Description: "List saved AI, MCP and S3 profiles, credential presence and test status. Give the operator the edit_url to enter credentials in the signed-in admin, or the directory_url to create a profile. Keep credentials out of chat and tool arguments.",
+			Handler: bind(func(ctx context.Context, _ struct{}) (any, error) {
+				items, err := admin.ListConnectionSummaries(ctx, s.d)
+				if err != nil {
+					return nil, err
+				}
+				return map[string]any{
+					"connections":   items,
+					"directory_url": kernel.BaseURL(ctx, s.d) + "/admin/settings/connections",
+				}, nil
+			})},
 		{Name: "list_services", Title: "List services", Toolset: kernel.MCPToolsetServices, ReadOnly: true, Idempotent: true, Scopes: []string{scopeSettings}, Input: struct{}{},
 			Description: "The site's services (mail, storage, chat, analytics, backups, metricool) and their status: state off, configured or incomplete, what is missing, the fields, and secret_set. Never a secret's value.",
 			Handler: bind(func(ctx context.Context, _ struct{}) (any, error) {

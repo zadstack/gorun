@@ -7,10 +7,25 @@
 <div class="integrations space-y-6" data-integrations-live>
 <p data-live-message role="status" aria-live="polite" class="text-xs text-muted-foreground" hidden data-paused="{{t "admin.integrations.live.paused"}}" data-failed="{{t "admin.integrations.live.failed"}}"></p>
 <div data-live-region="issues">{{range .Issues}}<p role="alert" class="integrations-issue">{{t (printf "admin.integrations.section.%s" .Section)}}: {{t "admin.integrations.section_unavailable"}}</p>{{end}}</div>
-<h1 class="text-[22px] font-bold mb-3">{{t "admin.settings.title"}}</h1>
-{{template "partials/settings_tabs" "integrations"}}
+<h1 class="text-[22px] font-bold">{{t "admin.integrations.hub_title"}}</h1>
+{{template "partials/integration-navigation" "integrations"}}
 <p class="max-w-3xl text-sm text-muted-foreground">{{t "admin.integrations.intro"}}</p>
-<nav class="integrations-jump" aria-label="{{t "admin.integrations.sections"}}"><a href="#integrations-cloudflare">Cloudflare</a><a href="#integrations-discovery">{{t "admin.integrations.discovery.title"}}</a><a href="#integrations-storage">{{t "admin.integrations.storage.title"}}</a><a href="#integrations-mail">{{t "admin.integrations.mail.title"}}</a></nav>
+<nav class="integrations-jump" aria-label="{{t "admin.integrations.sections"}}">
+  <a href="#integrations-cloudflare">Cloudflare</a>
+  <a href="#integrations-discovery">{{t "admin.integrations.discovery.title"}}</a>
+  <a href="#integrations-storage">{{t "admin.integrations.storage.title"}}</a>
+  <a href="#integrations-mail">{{t "admin.integrations.mail.title"}}</a>
+  <a href="/admin/settings/metricool">Metricool</a>
+  {{if ne (setting "site.workspace") "simple"}}<a href="/admin/settings/ai">{{t "admin.settings.tab_ai"}}</a>{{end}}
+</nav>
+<details class="rounded border border-line bg-panel p-4">
+  <summary class="cursor-pointer font-medium">{{t "admin.integrations.automation_title"}}</summary>
+  <div class="mt-3 space-y-2 text-sm">
+    <p>{{t "admin.integrations.service_cli"}} <code dir="ltr">gorun service list</code></p>
+    <p>{{t "admin.integrations.service_mcp"}} <code dir="ltr">get_service</code>, <code dir="ltr">set_service</code></p>
+    {{if ne (setting "site.workspace") "simple"}}<p><a class="text-blue underline" href="/admin/settings/connections#connection-automation">{{t "admin.connections.automation_title"}}</a></p>{{end}}
+  </div>
+</details>
 
 {{/* ---------------------------------------------------------------- Cloudflare */}}
 <section id="integrations-cloudflare" class="rounded border border-line bg-panel p-4 space-y-4" aria-labelledby="cf-heading">
