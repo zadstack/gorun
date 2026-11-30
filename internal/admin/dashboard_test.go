@@ -62,7 +62,7 @@ func TestSidebarRTLWhenArabic(t *testing.T) {
 	mustNotContain(t, page, "المستخدمون")
 }
 
-func TestAgentsNavGroup(t *testing.T) {
+func TestIntegrationKeysAndAuditNavigation(t *testing.T) {
 	s := boot(t)
 	s.login("admin@example.com", "admin", "en")
 	_, page := s.do("GET", "/admin", nil)
@@ -70,7 +70,7 @@ func TestAgentsNavGroup(t *testing.T) {
 	// key and audit links live in the corresponding contextual page tabs.
 	mustContain(t, page, `data-navigation-section="canvas"`, `data-navigation-section="settings"`)
 	_, page = s.do("GET", "/admin/agents/keys", nil)
-	mustContain(t, page, `data-navigation-context="canvas"`, `href="/admin/agents/keys"`)
+	mustContain(t, page, `data-navigation-context="settings"`, `data-navigation-category="integrations" aria-current="true"`, `href="/admin/agents/keys" aria-current="page"`)
 	mustNotContain(t, page, `href="/admin/agents/audit"`)
 	_, page = s.do("GET", "/admin/agents/audit", nil)
 	mustContain(t, page, `data-navigation-context="settings"`, `href="/admin/agents/audit"`)
