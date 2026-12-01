@@ -15,7 +15,7 @@ for (const locale of ['en', 'ar'] as const) {
     await expect(page).toHaveURL(/\/admin\/website$/);
     await expect(page.locator('[data-website-group]')).toHaveCount(3);
     await expect(page.locator('.admin-section-categories [data-navigation-category]')).toHaveCount(6);
-    await expect(page.locator('.admin-section-categories a[aria-current]')).toHaveCount(0);
+    await expect(page.locator('.admin-section-categories a[aria-current]')).toHaveAttribute('data-navigation-category', 'site-pages');
     await expect(page.locator('.admin-section-pages a[href="/admin/menus"]')).toBeVisible();
     await page.locator('[data-navigation-category="site-search"]').click();
     await page.locator('.admin-section-pages a[href="/admin/settings/seo"]').click();

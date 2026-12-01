@@ -163,12 +163,11 @@ func navigationSections(groups []NavGroup, authorized []NavItem, p string, prefe
 							label = "core.nav.group." + strings.TrimPrefix(tab, "module:")
 						}
 					}
-					href := it.Href
-					if tab == "site-pages" {
-						href = "/admin/website"
-					}
-					sec.Groups = append(sec.Groups, NavigationTabGroup{Key: tab, LabelKey: label, Href: href, Active: sec.Active && tab == activeGroup})
+					sec.Groups = append(sec.Groups, NavigationTabGroup{Key: tab, LabelKey: label, Href: it.Href, Active: sec.Active && tab == activeGroup})
 					j = len(sec.Groups) - 1
+				}
+				if it.ID == "menus" {
+					sec.Groups[j].Href = "/admin/website"
 				}
 				sec.Groups[j].Items = append(sec.Groups[j].Items, it)
 			}

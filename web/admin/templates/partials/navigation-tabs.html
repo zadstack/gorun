@@ -3,7 +3,7 @@
 <div class="admin-section-navigation" data-navigation-context="{{.Key}}">
   {{if gt (len .Groups) 1}}
   <nav class="admin-section-categories" aria-label="{{t "core.nav.section.categories"}}">
-    {{range .Groups}}{{if .Active}}<span data-navigation-category="{{.Key}}" aria-current="true">{{navigationLabel .LabelKey}}</span>{{else}}<a href="{{.Href}}" data-navigation-category="{{.Key}}">{{navigationLabel .LabelKey}}</a>{{end}}{{end}}
+    {{range .Groups}}<a href="{{.Href}}" data-navigation-category="{{.Key}}" {{if .Active}}aria-current="true"{{end}}>{{navigationLabel .LabelKey}}</a>{{end}}
   </nav>
   {{end}}
   {{$single := eq (len .Groups) 1}}
