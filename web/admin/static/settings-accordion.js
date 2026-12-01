@@ -1,11 +1,14 @@
 (() => {
   function openLinkedPanel() {
     const target = document.getElementById(location.hash.slice(1));
-    const panel = target?.closest('.settings-panel');
-    if (panel && !panel.open) {
-      panel.open = true;
-      target.scrollIntoView({ block: 'nearest' });
+    let opened = false;
+    for (let panel = target?.closest('details'); panel; panel = panel.parentElement?.closest('details')) {
+      if (!panel.open) {
+        panel.open = true;
+        opened = true;
+      }
     }
+    if (opened) target.scrollIntoView({ block: 'nearest' });
   }
 
   openLinkedPanel();

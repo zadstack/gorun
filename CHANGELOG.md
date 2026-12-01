@@ -5,6 +5,13 @@ All notable changes to GoRun are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.32.2] - 2026-12-01
+
+### Changed
+
+- The Integrations overview fits all four groups in one row on wide screens and removes duplicate navigation and general settings. Discovered resource tables and advanced setup open on demand.
+- Mobile section tabs use a single scrollable row, reveal the active page and keep pin controls reachable.
+
 ## [0.32.1] - 2026-12-01
 
 ### Changed

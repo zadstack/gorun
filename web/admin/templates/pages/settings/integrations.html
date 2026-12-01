@@ -23,8 +23,8 @@
   <section class="integrations-overview-group" aria-labelledby="integration-group-infrastructure">
     <h2 id="integration-group-infrastructure">{{t "admin.integrations.overview.infrastructure"}}</h2>
     <ul>
-      {{template "integrations/overview-row" (dict "Href" "#integrations-cloudflare" "Icon" "cloud" "Title" "admin.integrations.cloudflare.title" "Status" .CloudflareLamp "Region" "overview-cloudflare")}}
-      {{template "integrations/overview-row" (dict "Href" "#integrations-storage" "Icon" "hard-drive" "Title" "admin.integrations.storage.title" "Status" .StorageLamp "Region" "overview-storage")}}
+      {{template "integrations/overview-row" (dict "Href" "#integrations-cloudflare" "Icon" "cloud" "Title" "admin.integrations.overview.cloudflare" "Status" .CloudflareLamp "Region" "overview-cloudflare")}}
+      {{template "integrations/overview-row" (dict "Href" "#integrations-storage" "Icon" "hard-drive" "Title" "admin.integrations.overview.storage" "Status" .StorageLamp "Region" "overview-storage")}}
       {{template "integrations/overview-nav-row" "/admin/settings/edge/instances"}}
     </ul>
   </section>
@@ -59,7 +59,7 @@
 <details id="integrations-cloudflare" class="settings-panel" open>
 <summary>{{icon "cloud"}}<span>{{t "admin.integrations.cloudflare.title"}}</span><span class="integration-live-status" data-live-region="cloudflare-lamp" data-refresh-pending="{{eq .CloudflareLamp "pending"}}" aria-live="polite">{{template "integrations/settings-lamp" .CloudflareLamp}}</span>{{icon "chevron-down" "settings-chevron"}}</summary>
 <div class="settings-panel-body admin-stack">
-<header><h2 id="cf-heading" class="sr-only">{{t "admin.integrations.cloudflare.title"}}</h2><p class="text-sm text-muted-foreground mt-1">{{t "admin.integrations.cloudflare.intro"}}</p></header>
+<h2 id="cf-heading" class="sr-only">{{t "admin.integrations.cloudflare.title"}}</h2>
 {{with index .Fields "cloudflare"}}<p role="alert" class="field-error border border-red p-3 text-red">{{t .}}</p>{{end}}
 <div class="integrations-form-split">
 <form method="post" action="/admin/settings/integrations/cloudflare" novalidate><fieldset class="integrations-form-fields" data-section-fieldset="cloudflare" {{if not (.SectionAvailable "cloudflare")}}disabled{{end}}>
@@ -83,7 +83,6 @@
       <input id="cf-account" name="account_id" value="{{if index .Form "account_id"}}{{index .Form "account_id"}}{{else}}{{.Cloudflare.AccountID}}{{end}}" maxlength="32" dir="ltr" autocomplete="off" class="h-11 w-full rounded border {{if index .Fields "account_id"}}border-red{{else}}border-line{{end}} bg-panel px-3 font-mono text-xs" placeholder="{{t "admin.integrations.cloudflare.account.placeholder"}}">
       {{end}}
       {{template "partials/field_errors" (index .Fields "account_id")}}
-      <p class="mt-1 text-xs text-muted-foreground">{{t "admin.integrations.cloudflare.account.help"}}{{if .Cloudflare.AccountID}} {{t "admin.integrations.cloudflare.account.current"}} <span dir="ltr">{{if .Cloudflare.AccountName}}{{.Cloudflare.AccountName}} · {{end}}{{.Cloudflare.AccountID}}</span>{{end}}</p>
     </div>
   </div>
   <button class="admin-primary-button">{{t "admin.integrations.cloudflare.save"}}</button>
@@ -91,6 +90,8 @@
 <div class="admin-stack">
   <details class="integrations-editor">
   <summary>{{t "admin.integrations.cloudflare.scopes.minimum"}}</summary>
+  <p class="text-xs text-muted-foreground">{{t "admin.integrations.cloudflare.intro"}}</p>
+  <p class="text-xs text-muted-foreground">{{t "admin.integrations.cloudflare.account.help"}}</p>
   <ul class="integration-scopes list-disc ps-5 text-sm">{{range .Cloudflare.MinimumScopes}}<li dir="ltr">{{.}}</li>{{end}}</ul>
   <p class="text-xs text-muted-foreground">{{t "admin.integrations.cloudflare.scopes.dedicated"}}</p>
   <p class="text-xs text-muted-foreground">{{t "admin.integrations.cloudflare.scopes.not_s3"}}</p>
@@ -256,14 +257,8 @@
 </div>
 </section>
 <section class="admin-stack" aria-labelledby="integration-advanced">
-<h2 id="integration-advanced" class="section-title">{{t "admin.integrations.advanced_heading"}}</h2>
+<h2 id="integration-advanced" class="sr-only">{{t "admin.integrations.advanced_heading"}}</h2>
 <div class="settings-accordion">
-{{with .General}}
-<details id="settings-general" class="settings-panel" open>
-  <summary>{{icon "settings"}}<span>{{t "admin.settings.tab_general"}}</span>{{icon "chevron-down" "settings-chevron"}}</summary>
-  <div class="settings-panel-body">{{template "partials/general-settings-form" .}}</div>
-</details>
-{{end}}
 {{if ne (setting "site.workspace") "simple"}}
 <details id="settings-connections" class="settings-panel" open>
   <summary>{{icon "link"}}<span>{{t "admin.connections.title"}}</span><span class="integration-live-status" data-live-region="connections-lamp" aria-live="polite">{{template "integrations/settings-lamp" .ConnectionsLamp}}</span>{{icon "chevron-down" "settings-chevron"}}</summary>
@@ -271,9 +266,7 @@
     {{if .SectionAvailable "storage"}}{{template "partials/connection-directory-table" (dict "Rows" .Connections "Selected" "" "Console" false)}}{{else}}<p role="alert">{{t "admin.integrations.section_unavailable"}}</p>{{end}}
     <div class="flex flex-wrap gap-3">
       <a class="underline" href="/admin/settings/connections">{{t "admin.integrations.manage_connections"}}</a>
-      {{if can "api_keys.manage"}}<a class="underline" href="/admin/agents/keys">{{t "connectiontable.keys_tab"}}</a>{{end}}
       <a class="underline" href="/admin/settings/ai">{{t "admin.settings.tab_ai"}}</a>
-      <a class="underline" href="/admin/settings/metricool">Metricool</a>
     </div>
   </div>
 </details>
@@ -283,7 +276,7 @@
 {{/* ---------------------------------------------------------------- Discovery */}}
 <details id="integrations-discovery" class="settings-panel" open>
 <summary>{{icon "search"}}<span>{{t "admin.integrations.discovery.title"}}</span>{{icon "chevron-down" "settings-chevron"}}</summary>
-<div class="settings-panel-body space-y-5">
+<div class="settings-panel-body admin-stack">
 <header><h2 id="discovery-heading" class="sr-only">{{t "admin.integrations.discovery.title"}}</h2><p class="text-sm text-muted-foreground mt-1">{{t "admin.integrations.discovery.intro"}}</p></header>
 {{if not .Cloudflare.Configured}}<p class="text-sm text-muted-foreground">{{t "admin.integrations.discovery.needs_token"}}</p>
 {{else if not .Cloudflare.AccountID}}<p class="text-sm text-muted-foreground">{{t "admin.integrations.discovery.needs_account"}}</p>
@@ -291,11 +284,12 @@
 {{range .Inventory}}
 {{$kind := .Kind}}
 {{$actionable := .Actionable}}
-<div class="space-y-2" id="inventory-{{.Kind}}" data-resource-table data-kind="{{.Kind}}" data-config-revision="{{.ConfigRevision}}" data-live-region="inventory-{{.Kind}}" data-refresh-pending="{{or (eq .Meta.Status "waiting") (eq .Meta.Status "running")}}">
+<details class="settings-panel integrations-inventory" id="inventory-{{.Kind}}" data-config-revision="{{.ConfigRevision}}" data-live-region="inventory-{{.Kind}}" data-refresh-pending="{{or (eq .Meta.Status "waiting") (eq .Meta.Status "running")}}" {{if or .Search (gt .Page 1) (and (eq $kind "workers") (index $.Form "worker"))}}open{{end}}>
+<summary><span>{{t (printf "admin.integrations.discovery.%s" .Kind)}} <span class="text-muted-foreground">({{.Count}})</span>{{if and (ne .Meta.Status "never") (not .Complete)}} <span class="integrations-lamp integrations-lamp-incomplete">{{t "admin.integrations.discovery.incomplete"}}</span>{{end}}</span>{{icon "chevron-down" "settings-chevron"}}</summary>
+<div class="settings-panel-body admin-stack" data-resource-table data-kind="{{.Kind}}">
 {{if and .Items (not .Actionable)}}<p class="integrations-issue text-xs">{{t "admin.integrations.discovery.snapshot_only"}}</p>{{end}}
   <header class="flex flex-wrap items-end justify-between gap-2">
-    <div><h3 class="font-medium">{{t (printf "admin.integrations.discovery.%s" .Kind)}} <span class="text-muted-foreground">({{.Count}})</span>{{if and (ne .Meta.Status "never") (not .Complete)}} <span class="integrations-lamp integrations-lamp-incomplete">{{t "admin.integrations.discovery.incomplete"}}</span>{{end}}</h3>
-    <p class="text-xs text-muted-foreground">{{template "integrations/meta" .Meta}}</p></div>
+    <p class="text-xs text-muted-foreground">{{template "integrations/meta" .Meta}}</p>
     <form method="post" action="/admin/settings/integrations/cloudflare/inventory/{{.Kind}}/refresh"><input type="hidden" name="_csrf" value="{{csrf}}"><button class="admin-secondary-button">{{t "admin.integrations.refresh"}}</button></form>
   </header>
   <form method="get" action="/admin/settings/integrations#inventory-{{.Kind}}" class="integrations-tools">
@@ -342,13 +336,14 @@
   {{else if or (eq .Meta.Status "waiting") (eq .Meta.Status "running")}}<p class="text-sm text-muted-foreground">{{t "admin.integrations.discovery.running"}}</p>
   {{else}}<p class="text-sm text-muted-foreground">{{t "admin.integrations.discovery.empty"}}</p>{{end}}
 </div>
+</details>
 {{end}}
 {{end}}
 <p class="text-xs text-muted-foreground">{{t "admin.integrations.discovery.note"}}</p>
 </div>
 </details>
 
-<details class="settings-panel" open>
+<details class="settings-panel integrations-automation">
   <summary>{{icon "terminal"}}<span>{{t "admin.integrations.automation_title"}}</span>{{icon "chevron-down" "settings-chevron"}}</summary>
   <div class="settings-panel-body admin-stack text-sm">
     <p>{{t "admin.integrations.service_cli"}} <code dir="ltr">gorun service list</code></p>
@@ -372,7 +367,7 @@
 <li>
   <a href="{{.Href}}">
     <span class="integrations-overview-name">{{icon .Icon}}<span>{{t .Title}}</span></span>
-    {{if .Status}}<span class="integration-live-status" data-live-region="{{.Region}}">{{template "integrations/settings-lamp" .Status}}</span>{{else}}<span class="integrations-overview-action">{{t "admin.integrations.overview.open"}}</span>{{end}}
+    {{if .Status}}<span class="integration-live-status" data-live-region="{{.Region}}">{{template "integrations/settings-lamp" .Status}}</span>{{end}}
     {{icon "chevron-right" "integrations-overview-arrow"}}
   </a>
 </li>

@@ -7,6 +7,9 @@ test('integrations settings remain readable within desktop and mobile page bound
  for(const width of [1440,390,320]) {
   await page.setViewportSize({width,height:900});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
+  const groups = page.locator('.integrations-overview-group');
+  const positions = await groups.evaluateAll(groups => groups.map(group => group.getBoundingClientRect().top));
+  expect(new Set(positions).size).toBe(width === 1440 ? 1 : 4);
   await page.screenshot({path:testInfo.outputPath(`integrations-${width}.png`),fullPage:true});
  }
 });
@@ -38,9 +41,9 @@ function snapshot(pending:boolean,names=['alpha','beta'],revision='r1') {
  <span class="integration-live-status" data-live-region="overview-cloudflare">${pending ? 'Checking' : 'Passed'}</span>
  <fieldset data-section-fieldset="mail"><input name="mail-host" aria-label="Mail host"></fieldset>
  <span data-live-message data-failed="Refresh failed" data-paused="Offline" hidden></span>
- <section data-live-region="inventory-workers" data-config-revision="${revision}" data-refresh-pending="${pending}">
+ <details data-live-region="inventory-workers" data-config-revision="${revision}" data-refresh-pending="${pending}" ${pending ? "open" : ""}><summary>Workers inventory</summary>
  <div data-resource-table><input data-resource-search aria-label="Filter"><select data-resource-filter aria-label="State"><option value="">All</option><option value="candidate">Candidates</option></select><span data-resource-count></span>
- <table><tbody>${names.map(name=>`<tr data-search="${name}" data-bound="candidate"><td>${name}<details><summary>${name}</summary><form method="post" action="/admin/settings/integrations/cloudflare/workers/${name}/identify"><input name="origin" aria-label="${name} origin"><input name="manager_key" type="password" aria-label="${name} key"></form></details></td></tr>`).join('')}<tr data-resource-empty hidden><td>No matches</td></tr></tbody></table></div></section></div>`;
+ <table><tbody>${names.map(name=>`<tr data-search="${name}" data-bound="candidate"><td>${name}<details><summary>${name}</summary><form method="post" action="/admin/settings/integrations/cloudflare/workers/${name}/identify"><input name="origin" aria-label="${name} origin"><input name="manager_key" type="password" aria-label="${name} key"></form></details></td></tr>`).join('')}<tr data-resource-empty hidden><td>No matches</td></tr></tbody></table></div></details></div>`;
 }
 
 test('saved-result polling preserves drafts by worker identity and stops after completion',async({page})=>{
@@ -63,6 +66,7 @@ test('saved-result polling preserves drafts by worker identity and stops after c
  await expect(page.locator('[data-refresh-pending]')).toHaveAttribute('data-refresh-pending','false');
  await expect(page.locator('[data-live-region="overview-totals"]')).toHaveText('Passed: 1');
  await expect(page.locator('[data-live-region="overview-cloudflare"]')).toHaveText('Passed');
+ await expect(page.locator('details[data-live-region="inventory-workers"]')).toHaveJSProperty('open',true);
  await expect(page.getByLabel('Mail host')).toHaveValue('unsaved.example');
  await expect(page.getByLabel('alpha origin')).toHaveValue('https://alpha.example.workers.dev');
  await expect(page.getByLabel('alpha key')).toHaveValue('synthetic-test-secret');
