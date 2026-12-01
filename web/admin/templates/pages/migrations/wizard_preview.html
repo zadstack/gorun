@@ -87,6 +87,6 @@
   <a href="/admin/migrations/{{$.M.ID}}/import" class="h-9 px-4 inline-flex items-center gap-1.5 rounded bg-blue text-white font-medium hover:bg-blue-hover focus:outline-none focus:ring-[3px] focus:ring-blue-soft"><span>{{t "wpmigrate.next.import"}}</span>{{icon "arrow-right" "w-4 h-4 rtl:rotate-180"}}</a>
 </div>
 {{else}}
-<p class="rounded border border-line bg-panel p-6 text-center text-muted-foreground">{{t "wpmigrate.preview.empty"}}</p>
+<p class="admin-empty">{{t "wpmigrate.preview.empty"}}</p>
 {{end}}
 {{end}}

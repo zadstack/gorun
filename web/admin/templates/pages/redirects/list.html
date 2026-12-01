@@ -98,7 +98,7 @@
     </tbody>
   </table>
   {{else}}
-  <p class="p-6 text-center text-muted-foreground">{{if .Q}}{{t "redirects.empty_search"}}{{else}}{{t "redirects.empty"}}{{end}}</p>
+  <p class="admin-empty">{{if .Q}}{{t "redirects.empty_search"}}{{else}}{{t "redirects.empty"}}{{end}}</p>
   {{end}}
 </div>
 {{with .Page}}{{if gt .Pages 1}}

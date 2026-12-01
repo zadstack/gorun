@@ -10,6 +10,7 @@ import { mkdtempSync, mkdirSync, openSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { adminStorageState } from './lib/test-paths.ts';
 import { startWPFixture } from './fixtures/wp-fixture-server.ts';
 import { startFakeBilling } from './fixtures/fake-billing-server.ts';
 
@@ -125,6 +126,7 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
     });
     await wp.close();
     await billing.close();
+    if (!process.env.E2E_KEEP_DATA) rmSync(resolve(here, adminStorageState()), { force: true });
     if (!process.env.E2E_KEEP_DATA && !process.env.E2E_DATA_DIR) rmSync(data, { recursive: true, force: true });
     else console.log(`[e2e] data kept at ${data}`);
   };

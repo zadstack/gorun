@@ -8,7 +8,7 @@ import (
 // coreCategories are the error-inventory categories of the core build, in
 // display order. "application" and "http" are assigned by the handler; the
 // rest are message prefixes ("seo: …" or "seo …").
-var coreCategories = []string{"application", "http", "admin", "auth", "site", "jobs", "settings", "seo", "media", "mailer", "mcp", "ext", "commerce"}
+var coreCategories = []string{"application", "http", "admin", "browser", "auth", "site", "jobs", "settings", "seo", "media", "mailer", "mcp", "ext", "commerce"}
 
 var (
 	categoriesMu sync.RWMutex

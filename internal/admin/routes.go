@@ -19,6 +19,7 @@ func (h *handlers) routes() {
 	h.paletteRoutes()
 	r := h.d.Router.Admin
 	r.Get("/", h.dashboard)
+	r.Post("/x/browser-diagnostics", h.browserDiagnostic)
 	r.Get("/x/canvas-activity", h.canvasActivityFragment)
 	r.Get("/x/agents-dock", h.agentsDock)
 	r.Get("/agents/templates", h.agentRolesHTTP)

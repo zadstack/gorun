@@ -4,8 +4,8 @@
   <input type="hidden" name="_csrf" value="{{csrf}}">
   <input type="hidden" name="edit_token" value="{{.EditToken}}">
   {{with index .Fields "conflict"}}<div role="alert" class="border border-red bg-red-soft text-red px-3 py-2">{{t .}}</div>{{end}}
+  <h2 class="font-bold">{{t "operator.site_fields"}}</h2>
   <div class="settings-fields settings-fields-pair">
-    <h2 class="settings-fields-heading font-bold">{{t "operator.site_fields"}}</h2>
     <div>
       <label for="s-title" class="block font-medium mb-1">{{t "admin.settings.site_title"}}</label>
       <input id="s-title" name="title" value="{{.Form.Title}}" maxlength="500" class="h-9 w-full rounded border {{if index .Fields "title"}}border-red{{else}}border-line{{end}} bg-panel px-3 focus:outline-none focus:border-blue focus:ring-[3px] focus:ring-blue-soft">
@@ -17,7 +17,7 @@
       {{template "partials/field_errors" (index .Fields "tagline")}}
     </div>
   </div>
-  <div class="settings-fields">
+  <div class="settings-fields settings-fields-quad">
     <h2 class="settings-fields-heading font-bold">{{t "operator.locale_fields"}}</h2>
     <div>
       <label for="s-locale" class="block font-medium mb-1">{{t "admin.settings.locale"}}</label>
@@ -80,7 +80,7 @@
       {{template "partials/field_errors" (index .Fields "front_page")}}
     </div>
   </div>
-  <div class="settings-media-fields settings-fields" data-logo-variants>
+  <div class="settings-media-fields settings-fields settings-fields-quad" data-logo-variants>
     <div>
       <span id="s-logo-label" class="block font-medium mb-1">{{t "admin.settings.logo"}}</span>
       {{template "media_picker_slot" .Logo}}
@@ -104,7 +104,7 @@
         </div>
     <p class="settings-media-help text-xs text-muted-foreground">{{t "admin.settings.logo_variants_help"}}</p>
   </div>
-  <div class="settings-fields settings-fields-pair">
+  <div class="settings-fields settings-fields-contact">
       <div>
         <label for="s-contact-email" class="block font-medium mb-1">{{t "admin.settings.contact_email"}}</label>
         <input id="s-contact-email" name="contact_email" type="email" value="{{.Form.ContactEmail}}" dir="ltr" maxlength="254" aria-describedby="s-contact-email-help" {{if index .Fields "contact_email"}}aria-invalid="true"{{end}}
@@ -115,7 +115,7 @@
       <div>
         <label for="s-per-page" class="block font-medium mb-1">{{t "admin.settings.posts_per_page"}}</label>
         <input id="s-per-page" name="posts_per_page" type="number" min="1" max="100" step="1" value="{{.Form.PostsPerPage}}" dir="ltr" {{if index .Fields "posts_per_page"}}aria-invalid="true"{{end}}
-               class="h-9 w-32 rounded border {{if index .Fields "posts_per_page"}}border-red{{else}}border-line{{end}} bg-panel px-3 font-mono text-xs focus:outline-none focus:border-blue focus:ring-[3px] focus:ring-blue-soft">
+               class="h-9 w-full rounded border {{if index .Fields "posts_per_page"}}border-red{{else}}border-line{{end}} bg-panel px-3 font-mono text-xs focus:outline-none focus:border-blue focus:ring-[3px] focus:ring-blue-soft">
         {{template "partials/field_errors" (index .Fields "posts_per_page")}}
       </div>
   </div>

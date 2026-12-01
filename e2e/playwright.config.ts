@@ -1,3 +1,4 @@
+import { adminStorageState } from './lib/test-paths.ts';
 import { defineConfig, devices } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 
@@ -43,7 +44,7 @@ export default defineConfig({
       name: 'chromium',
       dependencies: ['setup'],
       testIgnore: [/global\.setup\.ts/, /public-theme\.spec\.ts/, /visual\.spec\.ts/, /catalog-themes\.spec\.ts/, /theme-acceptance\.spec\.ts/, /theme-variants\.spec\.ts/, /sections-pilot\.spec\.ts/, /identity-draft-acceptance\.spec\.ts/, /pilot-cross-theme\.spec\.ts/, /builder-native-sections\.spec\.ts/],
-      use: { storageState: '.auth/admin.json' },
+      use: { storageState: adminStorageState() },
     },
     {
       // Design QA: activates each catalog theme in turn (page kinds × widths),
@@ -53,21 +54,21 @@ export default defineConfig({
       name: 'catalog',
       dependencies: ['chromium'],
       testMatch: /catalog-themes\.spec\.ts|theme-acceptance\.spec\.ts|theme-variants\.spec\.ts|sections-pilot\.spec\.ts|identity-draft-acceptance\.spec\.ts|pilot-cross-theme\.spec\.ts|builder-native-sections\.spec\.ts/,
-      use: { storageState: '.auth/admin.json' },
+      use: { storageState: adminStorageState() },
     },
     {
       // Activates the Business theme (changes every public page).
       name: 'theme',
       dependencies: ['catalog'],
       testMatch: /public-theme\.spec\.ts/,
-      use: { storageState: '.auth/admin.json' },
+      use: { storageState: adminStorageState() },
     },
     {
       // Last: visual-sanity screenshots of the finished site.
       name: 'visual',
       dependencies: ['theme'],
       testMatch: /visual\.spec\.ts/,
-      use: { storageState: '.auth/admin.json' },
+      use: { storageState: adminStorageState() },
     },
   ],
 });

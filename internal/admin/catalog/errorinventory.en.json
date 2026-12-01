@@ -26,6 +26,7 @@
   "status_retrying": "Awaiting retry",
   "status_dead": "Stopped after failures",
   "status_failed": "Failed",
+  "code_browser_error": "Browser error",
   "code_runtime_error": "Runtime error",
   "code_panic": "Recovered handler panic",
   "code_http_5xx": "Server response",

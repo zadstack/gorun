@@ -1,3 +1,4 @@
+import { adminStorageState } from '../lib/test-paths.ts';
 import {
   test,
   expect,
@@ -87,7 +88,7 @@ async function noOverflow(page: Page | Frame) {
 }
 
 test.beforeAll(async ({ browser }) => {
-  context = await browser.newContext({ storageState: ".auth/admin.json" });
+  context = await browser.newContext({ storageState: adminStorageState() });
   fixture = await context.newPage();
   await fixture.goto("/admin");
   savedSettings = captureSettings();

@@ -13,6 +13,7 @@
 // signed webhook. See docs/E2E.md.
 import { test, expect, type Page } from '@playwright/test';
 import { db, env, serverLog, stripeSignature, waitForLog } from '../lib/helpers.ts';
+import { inspectWorkspace } from '../lib/layout/workspace.ts';
 
 const SLUG = 'e2e-pro-plan';
 const PRODUCT = 'E2E Pro plan';
@@ -201,6 +202,23 @@ test.describe.serial('commerce with the fake billing server', () => {
     // the access email (SMTP not configured → logged) carries the magic link
     const m = await waitForLog(/auth\/magic\/([A-Za-z0-9_\-]+)/, logOffset);
     process.env.E2E_MAGIC_TOKEN = m[1];
+  });
+
+  test('populated commerce tables and record forms keep their controls reachable', async ({ page }) => {
+    for (const path of ['/admin/commerce/products', '/admin/commerce/servers', '/admin/commerce/orders']) {
+      await page.goto(path);
+      const record = page.locator(`main table a[href^="${path}/"]`).first();
+      const detail = await record.getAttribute('href');
+      expect(detail).toBeTruthy();
+      for (const width of [320, 1440]) {
+        await page.setViewportSize({ width, height: 720 });
+        await page.goto(path);
+        expect(await inspectWorkspace(page), `${path} at ${width}px`).toEqual([]);
+        const response = await page.goto(detail!);
+        expect(response?.status(), detail!).toBe(200);
+        expect(await inspectWorkspace(page), `${detail} at ${width}px`).toEqual([]);
+      }
+    }
   });
 
   test('entitlement actions remain reachable at narrow widths', async ({ page }) => {

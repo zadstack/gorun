@@ -65,7 +65,7 @@
   {{end}}
 </ul>
 {{else}}
-<div class="rounded border border-line bg-panel p-6 text-muted-foreground">{{t "admin.audit.empty"}}</div>
+<div class="rounded border border-line bg-panel p-4 text-muted-foreground">{{t "admin.audit.empty"}}</div>
 {{end}}
 {{with .Pager}}{{if gt .Pages 1}}
 <nav class="mt-4 flex items-center justify-between" aria-label="{{t "core.pagination.summary" .Page .Pages}}">

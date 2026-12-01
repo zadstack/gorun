@@ -19,19 +19,19 @@ func TestNavigationSectionsKeepDestinationsAndRouteOwnership(t *testing.T) {
 		{ID: "site.analytics", Href: "/admin/analytics", Group: "site"},
 	}
 	for _, tc := range []struct{ path, section, group string }{
-		{"/admin", "home", "home"}, {"/admin/website", "content", "site-pages"}, {"/admin/content/post/new", "content", "content"},
-		{"/admin/taxonomies/tags", "content", "structure"}, {"/admin/menus/new", "content", "site-pages"},
-		{"/admin/settings/seo/audit", "content", "site-search"}, {"/admin/redirects", "content", "site-search"}, {"/admin/builder/42", "content", "site-design"},
-		{"/admin/analytics", "content", "site-analytics"},
-		{"/agents", "canvas", "canvas"}, {"/admin/canvases/42", "canvas", "canvas"}, {"/admin/agents/keys/new", "settings", "integrations"},
+		{"/admin", "home", "home"}, {"/admin/website", "site", "site-pages"}, {"/admin/content/post/new", "content", "content"},
+		{"/admin/taxonomies/tags", "content", "structure"}, {"/admin/menus/new", "site", "site-pages"},
+		{"/admin/settings/seo/audit", "site", "site-search"}, {"/admin/redirects", "site", "site-search"}, {"/admin/builder/42", "site", "site-design"},
+		{"/admin/analytics", "site", "site-analytics"},
+		{"/agents", "canvas", "canvas"}, {"/admin/canvases/42", "canvas", "canvas"}, {"/admin/agents/keys/new", "integrations", "integrations"},
 		{"/admin/reports/1", "inbox", "inbox"}, {"/admin/users/1", "settings", "team"}, {"/admin/roles", "settings", "team"},
 		{"/admin/settings/mail", "settings", "settings"}, {"/admin/settings/ai", "settings", "settings"},
 		{"/admin/system/jobs", "operations", "system"}, {"/admin/plugin", "settings", "module:field_kit"}, {"/admin/extra", "settings", "other"},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			sections := navigationSections(groupNav(items), items, tc.path, nil)
-			if len(sections) != 6 {
-				t.Fatalf("expected 6 roots: %d", len(sections))
+			if len(sections) != 8 {
+				t.Fatalf("expected 8 roots: %d", len(sections))
 			}
 			counts := map[string]int{}
 			active := 0
@@ -127,7 +127,7 @@ func TestNavigationSectionsPreservePersonalRanksAndItems(t *testing.T) {
 func TestNavigationBuilderUsesAuthorizedWebsiteSubset(t *testing.T) {
 	items := []NavItem{{ID: "appearance.themes", Href: "/admin/appearance/themes", Group: "appearance"}}
 	sections := navigationSections(groupNav(items), items, "/admin/builder/content-id", nil)
-	if len(sections) != 1 || !sections[0].Active || sections[0].Key != "content" || sections[0].Href != "/admin/appearance/themes" {
+	if len(sections) != 1 || !sections[0].Active || sections[0].Key != "site" || sections[0].Href != "/admin/appearance/themes" {
 		t.Fatal("builder lost authorized Website context", sections)
 	}
 	if section, _ := navigationLocation(nil, "/admin/builder/content-id"); section != "" {
@@ -139,7 +139,7 @@ func TestWebsiteOverviewDoesNotCreateUnauthorizedSection(t *testing.T) {
 	items := []NavItem{{ID: "dashboard", Href: "/admin"}}
 	sections := navigationSections(groupNav(items), items, "/admin/website", nil)
 	for _, s := range sections {
-		if s.Key == "content" || s.Active {
+		if s.Key == "site" || s.Active {
 			t.Fatal("website inferred without authorized destination", sections)
 		}
 	}
@@ -162,7 +162,7 @@ func TestSiteDesignDeepLinksUseOnlyAuthorizedEntry(t *testing.T) {
 	item := NavItem{ID: "site-builder", Href: "/admin/site-design", Group: "appearance"}
 	for _, path := range []string{"/admin/site-design", "/admin/site-builder", "/admin/site-builder/review/activate", "/admin/appearance/identity"} {
 		section, group := navigationLocation([]NavItem{item}, path)
-		if section != "content" || group != "site-design" || !navPathMatches(path, item.Href) {
+		if section != "site" || group != "site-design" || !navPathMatches(path, item.Href) {
 			t.Fatalf("wrong alias %s: %s/%s", path, section, group)
 		}
 		section, group = navigationLocation(nil, path)

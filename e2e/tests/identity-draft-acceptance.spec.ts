@@ -1,3 +1,4 @@
+import { adminStorageState } from '../lib/test-paths.ts';
 import { test, expect, type BrowserContext, type Page } from "@playwright/test";
 import { csrf, db, setLocale, submitAndLand } from "../lib/helpers.ts";
 import { randomUUID } from "node:crypto";
@@ -72,7 +73,7 @@ function preserved() {
 
 test.beforeAll(async ({ browser }) => {
   fixtureContext = await browser.newContext({
-    storageState: ".auth/admin.json",
+    storageState: adminStorageState(),
   });
   fixturePage = await fixtureContext.newPage();
   await fixturePage.goto("/admin");

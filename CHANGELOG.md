@@ -5,6 +5,27 @@ All notable changes to GoRun are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.32.0] - 2026-12-01
+
+### Upgrade notes
+
+- Upgrade from 0.31.x with `gorun upgrade` or the container image runbook. See [the upgrade notes](docs/UPGRADE.md#032-upgrade-notes).
+
+### Added
+
+- Integrations show the saved status of Cloudflare, storage, mail, and connections. Checks update their results in place and keep unfinished input and open panels.
+- The system error inventory includes authenticated browser diagnostics with normalized routes, known asset names, and request IDs.
+- Browser layout tests cover 89 admin routes at phone, tablet, and desktop widths and verify that rendered controls can be reached.
+
+### Changed
+
+- Content, Website, and Integrations have separate destinations in the admin sidebar. Website groups design, navigation, search readiness, and analytics.
+- Integration panels start open. Related fields share compact rows when there is enough room, with responsive layouts in General, Commerce, and Site Design.
+
+### Fixed
+
+- Kept commerce settings, identity variables, connection tables, and editor controls inside the available viewport and clear of the mobile agents launcher.
+
 ## [0.31.0] - 2026-12-01
 
 ### Upgrade notes
@@ -1620,7 +1641,8 @@ linux and darwin (amd64, arm64) with checksums.
 - Hosting-platform add-ons, brand themes and the commands that served them (`tenant-init`,
   `addon-install`, `page-catalog`) are no longer part of the core.
 
-[Unreleased]: https://github.com/zadstack/gorun/compare/v0.31.0...HEAD
+[Unreleased]: https://github.com/zadstack/gorun/compare/v0.32.0...HEAD
+[0.32.0]: https://github.com/zadstack/gorun/compare/v0.31.0...v0.32.0
 [0.31.0]: https://github.com/zadstack/gorun/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/zadstack/gorun/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/zadstack/gorun/compare/v0.28.2...v0.29.0

@@ -1,5 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {setLocale} from '../lib/helpers.ts';
+import {setLocale} from '../../lib/helpers.ts';
 
 test('workspace categories retain readable color, explicit selection and mobile navigation',async({page})=>{
  for(const scheme of ['light','dark'] as const){

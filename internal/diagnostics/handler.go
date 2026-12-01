@@ -41,9 +41,13 @@ func (h *handler) Handle(ctx context.Context, r slog.Record) error {
 			}
 		}
 		code := "runtime_error"
-		if r.Message == "http: panic" {
+		switch r.Message {
+		case "http: panic":
 			category = "http"
 			code = "panic"
+		case "admin: browser error":
+			category = "browser"
+			code = "browser_error"
 		}
 		h.collector.observe(category, code, 0, time.Now())
 	}

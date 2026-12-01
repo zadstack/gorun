@@ -1,3 +1,4 @@
+import { adminStorageState } from '../lib/test-paths.ts';
 import { test, expect, type BrowserContext, type Page } from '@playwright/test';
 import { randomUUID } from 'node:crypto';
 import { csrf, env, expectNoServerError } from '../lib/helpers.ts';
@@ -40,7 +41,7 @@ async function noOverflow(page: Page) {
 }
 
 test.beforeAll(async ({ browser }) => {
-  admin = await browser.newContext({ baseURL: env('E2E_BASE_URL'), storageState: '.auth/admin.json' });
+  admin = await browser.newContext({ baseURL: env('E2E_BASE_URL'), storageState: adminStorageState() });
   editor = await admin.newPage();
   await editor.goto('/admin/settings/general');
   token = await csrf(editor);

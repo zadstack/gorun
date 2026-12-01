@@ -3,6 +3,7 @@
 // the native menu editor (explicit drop zone and keyboard reorder) → the public header shows it.
 import { test, expect } from '@playwright/test';
 import { db, expectNoServerError, setContentLocale, submitAndLand } from '../lib/helpers.ts';
+import { inspectWorkspace } from '../lib/layout/workspace.ts';
 import { tinyPNG } from '../fixtures/wp-fixture-server.ts';
 
 const FILE = 'e2e-featured.png';
@@ -23,6 +24,17 @@ test.describe.serial('media and menus', () => {
     const r = await page.request.get(src!);
     expect(r.status()).toBe(200);
     expect(r.headers()['content-type']).toMatch(/image\//);
+  });
+
+  test('uploaded media details keep their controls reachable', async ({ page }) => {
+    await page.goto('/admin/media');
+    const detail = await page.locator('#media-results a[href^="/admin/media/"]').first().getAttribute('href');
+    expect(detail).toBeTruthy();
+    for (const width of [320, 820, 1440]) {
+      await page.setViewportSize({ width, height: 720 });
+      expect((await page.goto(detail!))?.status()).toBe(200);
+      expect(await inspectWorkspace(page), `media edit at ${width}px`).toEqual([]);
+    }
   });
 
   test('the upload is in the picker and becomes the featured image of a published post', async ({ page }) => {

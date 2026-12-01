@@ -35,7 +35,7 @@
                 class="h-8 px-2 rounded border focus:outline-none focus:ring-[3px] focus:ring-blue-soft">{{t "menus.add.archive"}}</button>
       </div>
       <div class="p-4">
-        <div x-show="tab === 'custom'" class="space-y-3">
+        <div x-show="tab === 'custom'" x-cloak class="[&[x-cloak]]:hidden space-y-3">
           <div>
             <label for="add-label" class="block font-medium mb-1">{{t "menus.item.label"}}</label>
             <input id="add-label" type="text" x-model="label" class="w-full h-9 rounded border border-line bg-panel px-3 focus:outline-none focus:border-blue focus:ring-[3px] focus:ring-blue-soft">

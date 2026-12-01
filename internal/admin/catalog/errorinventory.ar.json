@@ -26,6 +26,7 @@
   "status_retrying": "بانتظار إعادة المحاولة",
   "status_dead": "متوقف بعد الإخفاقات",
   "status_failed": "فشل",
+  "code_browser_error": "خطأ في المتصفح",
   "code_runtime_error": "خطأ تشغيل",
   "code_panic": "خطأ حاد تمت معالجته",
   "code_http_5xx": "استجابة خطأ خادم",

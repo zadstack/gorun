@@ -3,9 +3,9 @@
 {{define "content"}}
 <p class="mb-2"><a href="/admin/commerce/servers" class="text-blue hover:text-blue-hover">{{t "commerce.servers.back"}}</a></p>
 <h1 class="text-[22px] font-bold mb-4">{{if .ID}}{{.Form.Name}}{{else}}{{t "commerce.servers.new"}}{{end}}</h1>
-<form method="post" action="/admin/commerce/servers{{with .ID}}/{{.}}{{end}}" class="rounded border border-line bg-panel p-4 space-y-4 max-w-3xl" novalidate>
+<form method="post" action="/admin/commerce/servers{{with .ID}}/{{.}}{{end}}" class="rounded border border-line bg-panel p-4 admin-stack max-w-3xl" novalidate>
   <input type="hidden" name="_csrf" value="{{csrf}}">
-  <div class="grid gap-4 sm:grid-cols-2">
+  <div class="grid gap-2 sm:grid-cols-2">
     <div>
       <label for="s-name" class="block font-medium mb-1">{{t "commerce.field.name"}}</label>
       <input id="s-name" name="name" value="{{.Form.Name}}" required {{with index .Fields "name"}}aria-invalid="true"{{end}} class="h-9 w-full rounded border border-line bg-panel px-3 focus:outline-none focus:border-blue focus:ring-[3px] focus:ring-blue-soft">
