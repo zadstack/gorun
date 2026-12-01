@@ -102,7 +102,11 @@ test('a data-confirm action asks once in the accessible modal, which traps Tab a
  // The page only renders its confirm forms when Cloudflare or storage is configured, so the
  // real page is served with one such form added before integrations.js binds.
  await page.route('**/admin/settings/integrations',async route=>{
-  const response=await route.fetch();const html=(await response.text()).replace('<div class="integrations space-y-6" data-integrations-live>','<div class="integrations space-y-6" data-integrations-live><form method="post" action="/admin/settings/integrations/cloudflare/clear" data-confirm="Clear the cache?"><button type="submit" data-e2e-confirm-opener>Clear</button></form>');
+  const response = await route.fetch();
+  const markup = await response.text();
+  const hubOpeningTag = /<div\b[^>]*\bdata-integrations-live(?=[\s>])[^>]*>/;
+  expect(markup).toMatch(hubOpeningTag);
+  const html = markup.replace(hubOpeningTag, '$&<form method="post" action="/admin/settings/integrations/cloudflare/clear" data-confirm="Clear the cache?"><button type="submit" data-e2e-confirm-opener>Clear</button></form>');
   await route.fulfill({response,body:html});
  });
  let nativeDialogs=0;page.on('dialog',dialog=>{nativeDialogs++;void dialog.dismiss();});
