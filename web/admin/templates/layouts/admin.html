@@ -20,7 +20,7 @@
     <main id="main" class="flex-1 p-3 md:p-4">
       {{if eq path "/admin/settings/connections"}}
       {{template "partials/operations-toolbar" .}}
-      {{else}}<div data-workspace-context-navigation>{{template "partials/navigation-tabs" .}}</div>{{end}}
+      {{else if ne path "/admin/settings/integrations"}}<div data-workspace-context-navigation>{{template "partials/navigation-tabs" .}}</div>{{end}}
       <div id="admin-page">
         {{template "partials/flash" .}}
         {{template "content" .}}

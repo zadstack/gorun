@@ -21,7 +21,7 @@ for (const path of adminRoutes) {
         const failures = status !== 200 ? [`page status ${status ?? 'navigation failed'}`]
           : workspaceVisible ? await inspectWorkspace(page) : ['missing admin workspace'];
         if (workspaceVisible && width === 1440) {
-          const links = await page.locator('#admin-sidebar [data-navigation-section] a, .admin-section-pages a, .workspace-tool-directory a').evaluateAll(nodes => (
+          const links = await page.locator('#admin-sidebar [data-navigation-section] a, .admin-section-pages a, .workspace-tool-directory a, .integrations-overview a').evaluateAll(nodes => (
             nodes.map(node => new URL((node as HTMLAnchorElement).href))
               .filter(url => url.origin === location.origin && url.pathname.startsWith('/admin/'))
               .map(url => url.pathname)

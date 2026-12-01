@@ -144,6 +144,7 @@
       });
       // Skip byte-identical results to avoid unnecessary layout and focus work.
       if (sameRevision && current.innerHTML === fresh.innerHTML && current.dataset.refreshPending === fresh.dataset.refreshPending) return;
+      if (current.matches('details')) fresh.open = current.open;
       current.replaceWith(fresh);
       if (window.lucide) window.lucide.createIcons();
       if (activeKey) newControls.forEach(function (control) { if (controlKey(control) === activeKey) control.focus({ preventScroll: true }); });

@@ -46,7 +46,7 @@ func TestIntegrationsPageRendersPopulatedInventory(t *testing.T) {
 		if resp.StatusCode != http.StatusOK {
 			t.Fatalf("%s populated inventory: %d\n%s", locale, resp.StatusCode, page)
 		}
-		mustContain(t, page, `data-use-bucket="bucket-qa"`, "WEUR", "database-qa", "4096", `/cloudflare/workers/worker-qa/identify`)
+		mustContain(t, page, `<details class="settings-panel integrations-inventory" id="inventory-r2"`, `id="inventory-d1"`, `id="inventory-workers"`, `data-use-bucket="bucket-qa"`, "WEUR", "database-qa", "4096", `/cloudflare/workers/worker-qa/identify`)
 		mustNotContain(t, page, httpCFToken, enc)
 	}
 }

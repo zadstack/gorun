@@ -367,7 +367,6 @@ type integrationsPage struct {
 	ConnectionVersions map[string]string
 	Connections        []connectionView
 	StorageChecks      map[string]string
-	General            *generalPage
 }
 
 type integrationOverviewCounts struct {
@@ -552,12 +551,6 @@ func (h *handlers) renderIntegrations(w http.ResponseWriter, r *http.Request, st
 	if err != nil {
 		page.addIssue("storage")
 		h.d.Log.Error("admin: integrations section unavailable", "section", "storage", "err", err, "request_id", httpx.RequestIDFromContext(r.Context()))
-	}
-	if values, err := generalSnapshot(r.Context(), h.d.DB); err == nil {
-		general := h.generalPageData(r, values, h.generalFromSnapshot(values), nil)
-		page.General = &general
-	} else {
-		h.d.Log.Error("admin: general settings unavailable in integrations", "err", err)
 	}
 	for _, p := range profiles {
 		page.Connections = append(page.Connections, viewConnection(p))

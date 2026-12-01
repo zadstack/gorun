@@ -44,7 +44,10 @@ for (const locale of ['en', 'ar'] as const) {
     await expect(mail).toHaveJSProperty('open', false);
     await mailSummary.press('Enter');
     await expect(mail).toHaveJSProperty('open', true);
-    await expect(page.locator('[data-navigation-context="integrations"] a[href="/admin/settings/connections"]')).toBeVisible();
+    await expect(page.locator('[data-navigation-context="integrations"]')).toHaveCount(0);
+    await expect(page.locator('.integrations-overview a[href="#settings-connections"]')).toBeVisible();
+    await expect(page.locator('#settings-connections a[href="/admin/settings/connections"]')).toBeVisible();
+    await expect(page.locator('#settings-general')).toHaveCount(0);
     await sidebar.locator('[data-navigation-section="settings"] a').click();
     await expect(page.locator('[data-navigation-context="settings"] a[href="/admin/settings/integrations"]')).toHaveCount(0);
     await page.locator('[data-navigation-category="team"]').click();
@@ -63,10 +66,16 @@ for (const locale of ['en', 'ar'] as const) {
     await setLocale(page, 'ar');
   });
 }
-test('tabs wrap on small screens and navigate without scripts', async ({ page, browser }) => {
+test('mobile tabs scroll in one row and navigate without scripts', async ({ page, browser }) => {
   await page.setViewportSize({width: 320, height: 800});
   await page.goto('/admin/appearance/themes');
   await expect(page.locator('[data-navigation-context="site"]')).toBeVisible();
+  const tabs = page.locator('.admin-section-pages ul');
+  expect(await tabs.evaluate(list => list.scrollWidth > list.clientWidth)).toBe(true);
+  const positions = await tabs.locator('li').evaluateAll(items => items.map(item => item.getBoundingClientRect().top));
+  expect(new Set(positions).size).toBe(1);
+  const active = tabs.locator('a[aria-current="page"]');
+  await expect(active).toBeInViewport({ ratio: 0.9 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const context = await browser.newContext({javaScriptEnabled: false,storageState: adminStorageState()});
   const plain = await context.newPage();

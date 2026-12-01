@@ -1365,8 +1365,14 @@ body:has([data-dashboard-customize][open]) .dashboard-grid > .workspace-tool-dir
   .admin-section-pages li:is(:hover,:focus-within) .dashboard-pin-add { opacity: 1; visibility: visible; }
 }
 @media (max-width: 767px) {
-  .admin-section-pages ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .admin-section-pages li > a { flex: 1; min-block-size: 44px; }
+  .admin-section-pages ul {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: thin;
+  }
+  .admin-section-pages li { flex: 0 0 auto; }
+  .admin-section-pages li > a { flex: 1; min-block-size: var(--control-h-touch); }
   .admin-section-pages .dashboard-pin-add { inline-size: 44px; min-block-size: 44px; flex-shrink: 0; }
 }
 
@@ -1614,7 +1620,7 @@ body:has([data-dashboard-customize][open]) .dashboard-grid > .workspace-tool-dir
 .integrations-editor > summary { cursor: pointer; font-weight: 500; }
 @media (max-width: 640px) { .integrations-dl { grid-template-columns: 1fr; } .integrations-dl dt { margin-block-start: .5rem; } }
 /* Preserve the native admin surface while keeping long provider data readable. */
-.integrations { min-inline-size: 0; }
+.integrations { --admin-panel-gap: .375rem; min-inline-size: 0; container-type: inline-size; }
 .integrations :where(p,li) { overflow-wrap: anywhere; }
 .integrations > section { min-inline-size: 0; scroll-margin-block-start: 1rem; }
 .integrations > section + section { margin-block-start: 1rem; }
@@ -1666,7 +1672,7 @@ body:has([data-dashboard-customize][open]) .dashboard-grid > .workspace-tool-dir
 .integrations-overview {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
+  gap: var(--space-1);
   align-items: start;
 }
 .integrations-overview-group {
@@ -1676,7 +1682,7 @@ body:has([data-dashboard-customize][open]) .dashboard-grid > .workspace-tool-dir
   background: var(--panel);
 }
 .integrations-overview-group h2 {
-  padding: .375rem .625rem;
+  padding: .1875rem .5rem;
   border-block-end: 1px solid var(--admin-panel-border);
   border-start-start-radius: inherit;
   border-start-end-radius: inherit;
@@ -1689,31 +1695,32 @@ body:has([data-dashboard-customize][open]) .dashboard-grid > .workspace-tool-dir
 .integrations-overview-group a {
   display: flex;
   align-items: center;
-  gap: var(--space-2);
-  min-block-size: 2.375rem;
-  padding: .25rem .625rem;
+  gap: var(--space-1);
+  min-block-size: 2rem;
+  padding: .125rem .5rem;
   color: var(--ink);
   text-decoration: none;
 }
 .integrations-overview-group a:hover { background: var(--accent); }
 .integrations-overview-group a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
-.integrations-overview-name { display: flex; flex: 1; align-items: center; gap: var(--space-2); min-inline-size: 0; font-weight: 600; }
+.integrations-overview-name { display: flex; flex: 1; align-items: center; gap: var(--space-1); min-inline-size: 0; font-weight: 600; }
 .integrations-overview-group svg { flex: none; inline-size: 1rem; block-size: 1rem; color: var(--primary-hover); }
 [dir="rtl"] .integrations-overview-arrow { transform: scaleX(-1); }
-.integrations-overview :is(.integration-live-status, .integrations-overview-action) { font-size: var(--fs-xs); }
-.integrations-overview-action { color: var(--muted-foreground); }
-.integrations-overview-totals { display: flex; flex-wrap: wrap; gap: .25rem .875rem; color: var(--muted-foreground); font-size: var(--fs-sm); }
+.integrations-overview .integration-live-status { font-size: var(--fs-xs); }
+.integrations-overview-totals { display: flex; flex-wrap: wrap; gap: .125rem .625rem; color: var(--muted-foreground); font-size: var(--fs-sm); }
 .integrations .settings-panel[id] { scroll-margin-block-start: 4rem; }
 .integration-scopes { padding-inline: 1.125rem; }
-#main:has(.integrations-overview) .admin-section-pages ul { flex-wrap: nowrap; overflow-x: auto; }
-#main:has(.integrations-overview) .admin-section-pages li { flex: none; }
-#main:has(.integrations-overview) .admin-section-pages li > a { white-space: nowrap; }
-#main:has(.integrations-overview) .admin-section-pages .dashboard-pin-add { inline-size: 1.125rem; }
+.integrations .integrations-automation { border: 0; background: transparent; }
+.integrations .integrations-automation > summary { width: fit-content; padding-inline: .25rem; }
+@container (min-width: 67rem) {
+  .integrations-overview { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 768px) {
+  .integrations .settings-panel > summary { min-block-size: 2rem; padding-block: .1875rem; }
+}
 @media (max-width: 767px) {
   .admin-workspace .admin-topbar:has(~ #main .integrations-overview) { gap: .25rem; padding-inline: .5rem; }
-  #main:has(.integrations-overview) > [data-workspace-context-navigation] { display: none; }
-  .integrations-overview { grid-template-columns: minmax(0, 1fr); gap: .375rem; }
-  .integrations-overview-group h2 { padding-block: .25rem; }
+  .integrations-overview { grid-template-columns: minmax(0, 1fr); }
   .integrations-overview-group a { min-block-size: 2.75rem; }
   .integrations .settings-hub-header { gap: .25rem .5rem; }
   .integrations-overview-totals { order: 1; flex-basis: 100%; }
