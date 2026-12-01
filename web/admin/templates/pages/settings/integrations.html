@@ -7,13 +7,53 @@
 <div class="integrations" data-integrations-live>
 <p data-live-message role="status" aria-live="polite" class="text-xs text-muted-foreground" hidden data-paused="{{t "admin.integrations.live.paused"}}" data-failed="{{t "admin.integrations.live.failed"}}" data-updated="{{t "admin.integrations.live.updated"}}" data-working="{{t "admin.integrations.live.working"}}" data-action-failed="{{t "admin.integrations.live.action_failed"}}"></p>
 <div data-live-region="issues">{{range .Issues}}<p role="alert" class="integrations-issue">{{t (printf "admin.integrations.section.%s" .Section)}}: {{t "admin.integrations.section_unavailable"}}</p>{{end}}</div>
+{{$connections := ne (setting "site.workspace") "simple"}}
 <header class="settings-hub-header">
-  <div><h1>{{t "admin.integrations.title"}}</h1><p>{{t "admin.integrations.intro"}}</p></div>
-  <div class="page-header-actions"><button type="button" class="btn btn-sm" data-refresh-integration-status hidden>{{icon "refresh-cw"}}{{t "admin.integrations.refresh_status"}}</button>
-  {{if ne (setting "site.workspace") "simple"}}<a class="btn connections-add" href="/admin/settings/connections">{{icon "plug"}}{{t "admin.integrations.manage_connections"}}</a>{{end}}</div>
+  <h1>{{t "admin.integrations.title"}}</h1>
+  <div class="integrations-overview-totals" data-live-region="overview-totals" aria-live="polite">
+    {{with .OverviewCounts $connections}}
+    <span>{{t "admin.integrations.overview.passed" .Passed}}</span>
+    <span>{{t "admin.integrations.overview.needs_attention" .NeedsAttention}}</span>
+    <span>{{t "admin.integrations.overview.not_configured" .NotConfigured}}</span>
+    {{end}}
+  </div>
+  <button type="button" class="btn btn-sm connections-add" data-refresh-integration-status hidden>{{icon "refresh-cw"}}{{t "admin.integrations.refresh_status"}}</button>
 </header>
+<div class="integrations-overview">
+  <section class="integrations-overview-group" aria-labelledby="integration-group-infrastructure">
+    <h2 id="integration-group-infrastructure">{{t "admin.integrations.overview.infrastructure"}}</h2>
+    <ul>
+      {{template "integrations/overview-row" (dict "Href" "#integrations-cloudflare" "Icon" "cloud" "Title" "admin.integrations.cloudflare.title" "Status" .CloudflareLamp "Region" "overview-cloudflare")}}
+      {{template "integrations/overview-row" (dict "Href" "#integrations-storage" "Icon" "hard-drive" "Title" "admin.integrations.storage.title" "Status" .StorageLamp "Region" "overview-storage")}}
+      {{template "integrations/overview-nav-row" "/admin/settings/edge/instances"}}
+    </ul>
+  </section>
+  <section class="integrations-overview-group" aria-labelledby="integration-group-delivery">
+    <h2 id="integration-group-delivery">{{t "admin.integrations.overview.delivery"}}</h2>
+    <ul>
+      {{template "integrations/overview-row" (dict "Href" "#integrations-mail" "Icon" "mail" "Title" "admin.integrations.mail.title" "Status" .MailLamp "Region" "overview-mail")}}
+      {{template "integrations/overview-nav-row" "/admin/settings/notifications"}}
+      {{template "integrations/overview-nav-row" "/admin/webhooks"}}
+    </ul>
+  </section>
+  <section class="integrations-overview-group" aria-labelledby="integration-group-connections">
+    <h2 id="integration-group-connections">{{t "admin.integrations.overview.connections"}}</h2>
+    <ul>
+      {{if $connections}}{{template "integrations/overview-row" (dict "Href" "#settings-connections" "Icon" "plug" "Title" "admin.connections.title" "Status" .ConnectionsLamp "Region" "overview-connections")}}{{end}}
+      {{template "integrations/overview-nav-row" "/admin/settings/metricool"}}
+      {{template "integrations/overview-nav-row" "/admin/agents/keys"}}
+    </ul>
+  </section>
+  <section class="integrations-overview-group" aria-labelledby="integration-group-resources">
+    <h2 id="integration-group-resources">{{t "admin.integrations.overview.resources"}}</h2>
+    <ul>
+      {{template "integrations/overview-row" (dict "Href" "#integrations-discovery" "Icon" "search" "Title" "admin.integrations.discovery.title")}}
+      {{template "integrations/overview-nav-row" "/admin/extensions"}}
+    </ul>
+  </section>
+</div>
 <section class="admin-stack" aria-labelledby="integration-services">
-<h2 id="integration-services" class="section-title">{{t "admin.integrations.services_heading"}}</h2>
+<h2 id="integration-services" class="sr-only">{{t "admin.integrations.services_heading"}}</h2>
 <div class="settings-accordion">
 {{/* ---------------------------------------------------------------- Cloudflare */}}
 <details id="integrations-cloudflare" class="settings-panel" open>
@@ -49,10 +89,12 @@
   <button class="admin-primary-button">{{t "admin.integrations.cloudflare.save"}}</button>
 </fieldset></form>
 <div class="admin-stack">
-  <h3 class="font-medium">{{t "admin.integrations.cloudflare.scopes.minimum"}}</h3>
+  <details class="integrations-editor">
+  <summary>{{t "admin.integrations.cloudflare.scopes.minimum"}}</summary>
   <ul class="integration-scopes list-disc ps-5 text-sm">{{range .Cloudflare.MinimumScopes}}<li dir="ltr">{{.}}</li>{{end}}</ul>
   <p class="text-xs text-muted-foreground">{{t "admin.integrations.cloudflare.scopes.dedicated"}}</p>
   <p class="text-xs text-muted-foreground">{{t "admin.integrations.cloudflare.scopes.not_s3"}}</p>
+  </details>
   <div data-live-region="accounts" data-refresh-pending="{{or (eq .Cloudflare.AccountsMeta.Status "waiting") (eq .Cloudflare.AccountsMeta.Status "running")}}"><p class="text-xs text-muted-foreground">{{t "admin.integrations.cloudflare.account.observation"}}: {{template "integrations/meta" .Cloudflare.AccountsMeta}}</p></div>
   {{if .Cloudflare.Configured}}
   <div class="flex flex-wrap gap-2">
@@ -227,7 +269,8 @@
   <summary>{{icon "link"}}<span>{{t "admin.connections.title"}}</span><span class="integration-live-status" data-live-region="connections-lamp" aria-live="polite">{{template "integrations/settings-lamp" .ConnectionsLamp}}</span>{{icon "chevron-down" "settings-chevron"}}</summary>
   <div class="settings-panel-body admin-stack">
     {{if .SectionAvailable "storage"}}{{template "partials/connection-directory-table" (dict "Rows" .Connections "Selected" "" "Console" false)}}{{else}}<p role="alert">{{t "admin.integrations.section_unavailable"}}</p>{{end}}
-    <div class="flex flex-wrap gap-4">
+    <div class="flex flex-wrap gap-3">
+      <a class="underline" href="/admin/settings/connections">{{t "admin.integrations.manage_connections"}}</a>
       {{if can "api_keys.manage"}}<a class="underline" href="/admin/agents/keys">{{t "connectiontable.keys_tab"}}</a>{{end}}
       <a class="underline" href="/admin/settings/ai">{{t "admin.settings.tab_ai"}}</a>
       <a class="underline" href="/admin/settings/metricool">Metricool</a>
@@ -316,6 +359,23 @@
 </div>
 </section>
 </div>
+{{end}}
+
+{{define "integrations/overview-nav-row"}}
+{{$href := .}}
+{{range navigationSections}}{{if eq .Key "integrations"}}{{range .Groups}}{{range .Items}}{{if eq .Href $href}}
+{{template "integrations/overview-row" (dict "Href" .Href "Title" .LabelKey "Icon" .Icon)}}
+{{end}}{{end}}{{end}}{{end}}{{end}}
+{{end}}
+
+{{define "integrations/overview-row"}}
+<li>
+  <a href="{{.Href}}">
+    <span class="integrations-overview-name">{{icon .Icon}}<span>{{t .Title}}</span></span>
+    {{if .Status}}<span class="integration-live-status" data-live-region="{{.Region}}">{{template "integrations/settings-lamp" .Status}}</span>{{else}}<span class="integrations-overview-action">{{t "admin.integrations.overview.open"}}</span>{{end}}
+    {{icon "chevron-right" "integrations-overview-arrow"}}
+  </a>
+</li>
 {{end}}
 
 {{define "integrations/meta"}}{{if eq .Status "never"}}{{t "admin.integrations.meta.never"}}{{else}}{{t (printf "admin.integrations.meta.%s" .Status)}}{{with .CheckedAt}} · <time datetime="{{.}}" dir="ltr">{{.}}</time>{{end}}{{if .Age}} · {{t "admin.integrations.meta.age"}} <span dir="ltr">{{.Age}}</span>{{end}}{{if .ErrorKey}} · <span class="text-red">{{t .ErrorKey}} {{t "admin.integrations.observation.retry"}}</span>{{else if .Error}} · <span class="text-red" dir="ltr">{{.Error}}</span>{{end}}{{end}}{{end}}

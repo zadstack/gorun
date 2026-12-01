@@ -4,16 +4,39 @@ test('integrations settings remain readable within desktop and mobile page bound
  await page.goto('/admin/settings/integrations');
  await expect(page.locator('[data-integrations-live]')).toBeVisible();
  await expect(page.locator('body')).not.toContainText('admin.integrations.meta.');
- for(const width of [1440,390]) {
+ for(const width of [1440,390,320]) {
   await page.setViewportSize({width,height:900});
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await page.screenshot({path:testInfo.outputPath(`integrations-${width}.png`),fullPage:true});
  }
 });
 
+test('the grouped overview fits on mobile and reopens the selected accordion', async ({page}) => {
+ await page.setViewportSize({width:390,height:844});
+ await page.goto('/admin/settings/integrations');
+ const overview=page.locator('.integrations-overview');
+ await expect(overview.locator('section')).toHaveCount(4);
+ await expect(overview.locator('a')).toHaveCount(11);
+ const links=await overview.locator('a').evaluateAll(links=>links.map(a=>a.getBoundingClientRect()));
+ expect(links.every(box=>box.left>=0 && box.right<=390 && box.bottom<=844)).toBe(true);
+ const cloudflare=page.locator('#integrations-cloudflare');
+ const jump=overview.locator('a[href="#integrations-cloudflare"]');
+ await expect(cloudflare).toHaveJSProperty('open',true);
+ await cloudflare.locator(':scope > summary').click();
+ await jump.click();
+ await expect(page).toHaveURL(/#integrations-cloudflare$/);
+ await expect(cloudflare).toHaveJSProperty('open',true);
+ await cloudflare.locator(':scope > summary').click();
+ await jump.click();
+ await expect(cloudflare).toHaveJSProperty('open',true);
+});
+
 function snapshot(pending:boolean,names=['alpha','beta'],revision='r1') {
  return `<div data-integrations-live>
- <div data-live-region="issues"></div><fieldset data-section-fieldset="mail"><input name="mail-host" aria-label="Mail host"></fieldset>
+ <div data-live-region="issues"></div>
+ <div class="integrations-overview-totals" data-live-region="overview-totals">Passed: ${pending ? 0 : 1}</div>
+ <span class="integration-live-status" data-live-region="overview-cloudflare">${pending ? 'Checking' : 'Passed'}</span>
+ <fieldset data-section-fieldset="mail"><input name="mail-host" aria-label="Mail host"></fieldset>
  <span data-live-message data-failed="Refresh failed" data-paused="Offline" hidden></span>
  <section data-live-region="inventory-workers" data-config-revision="${revision}" data-refresh-pending="${pending}">
  <div data-resource-table><input data-resource-search aria-label="Filter"><select data-resource-filter aria-label="State"><option value="">All</option><option value="candidate">Candidates</option></select><span data-resource-count></span>
@@ -38,6 +61,8 @@ test('saved-result polling preserves drafts by worker identity and stops after c
  await page.getByLabel('alpha key').fill('synthetic-test-secret');
  await page.clock.runFor(2000);
  await expect(page.locator('[data-refresh-pending]')).toHaveAttribute('data-refresh-pending','false');
+ await expect(page.locator('[data-live-region="overview-totals"]')).toHaveText('Passed: 1');
+ await expect(page.locator('[data-live-region="overview-cloudflare"]')).toHaveText('Passed');
  await expect(page.getByLabel('Mail host')).toHaveValue('unsaved.example');
  await expect(page.getByLabel('alpha origin')).toHaveValue('https://alpha.example.workers.dev');
  await expect(page.getByLabel('alpha key')).toHaveValue('synthetic-test-secret');

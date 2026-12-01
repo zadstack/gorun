@@ -370,6 +370,29 @@ type integrationsPage struct {
 	General            *generalPage
 }
 
+type integrationOverviewCounts struct {
+	Passed, NeedsAttention, NotConfigured int
+}
+
+func (p integrationsPage) OverviewCounts(includeConnections bool) integrationOverviewCounts {
+	states := []string{p.CloudflareLamp(), p.StorageLamp(), p.MailLamp()}
+	if includeConnections {
+		states = append(states, p.ConnectionsLamp())
+	}
+	var counts integrationOverviewCounts
+	for _, state := range states {
+		switch state {
+		case "passed":
+			counts.Passed++
+		case "not_configured":
+			counts.NotConfigured++
+		default:
+			counts.NeedsAttention++
+		}
+	}
+	return counts
+}
+
 func (p integrationsPage) CloudflareLamp() string {
 	if !p.SectionAvailable("cloudflare") {
 		return "unavailable"

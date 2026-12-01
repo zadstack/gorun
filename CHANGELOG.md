@@ -5,6 +5,13 @@ All notable changes to GoRun are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.32.1] - 2026-12-01
+
+### Changed
+
+- The Integrations overview groups all available destinations into four compact sections, with saved check statuses and direct access to each service.
+- On phones, integration rows use full-width touch targets and replace the repeated navigation tabs on the overview.
+
 ## [0.32.0] - 2026-12-01
 
 ### Upgrade notes
