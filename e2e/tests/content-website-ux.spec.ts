@@ -15,7 +15,7 @@ test('content selection and editor actions are clear, language filters work and 
 });
 
 test('website setup is three deliberate steps, bundled previews load and a missing preview has a descriptive fallback',async({page},testInfo)=>{
- await page.goto('/admin/website');await setLocale(page,'en');await expect(page.locator('[data-website-group=pages]')).toBeVisible();await expect(page.locator('[data-website-group=design]')).toBeVisible();
+ await page.goto('/admin/website');await setLocale(page,'en');await expect(page.locator('[data-website-group=pages]')).toBeVisible();await expect(page.locator('[data-website-group=search]')).toBeVisible();await expect(page.locator('[data-navigation-category=site-design]')).toBeVisible();
  await page.goto('/admin/site-builder');await expect(page.locator('[data-wizard-step="0"]')).toBeVisible();await expect(page.locator('[data-wizard-step="1"]')).not.toBeVisible();
  for(const image of await page.locator('[data-starter-preview]').all()){await image.scrollIntoViewIfNeeded();await expect(image).toHaveJSProperty('complete',true);expect(await image.evaluate(n=>(n as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);}
  const image=page.locator('[data-starter-preview]').first();await image.evaluate(n=>{(n as HTMLImageElement).src='/static/admin/missing-preview.png';});await expect(page.locator('[data-preview-fallback]').first()).toBeVisible();
