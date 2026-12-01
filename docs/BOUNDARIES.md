@@ -69,7 +69,7 @@ asset FS (`web/embed.go`); `themes` and `patterns` are the bundled embeds (`them
 | `internal/builder` | core | `auth` `brand` `content` `db` `httpx` `i18n` `kernel` `mailer` `media` `menus` `settings` `theme` |
 | `internal/site` | core | `audit` `auth` `brand` `content` `db` `httpx` `i18n` `kernel` `mailer` `redirects` `seo` `settings` `taxonomy` `theme` |
 | `internal/api` | core | `auth` `config` `content` `db` `httpx` `i18n` `jobs` `kernel` `media` `menus` `settings` `taxonomy` `theme` |
-| `internal/admin` | core | `api` `audit` `auth` `backup` `config` `content` `db` `diagnostics` `edgeprovision` `httpx` `i18n` `jobs` `kernel` `mailer` `media` `menus` `metrics` `observe` `redirects` `seo` `settings` `theme` `update` |
+| `internal/admin` | core | `api` `audit` `auth` `backup` `config` `content` `db` `diagnostics` `edgeprovision` `httpx` `i18n` `jobs` `kernel` `mailer` `media` `menus` `metrics` `observe` `redirects` `seo` `settings` `theme` `update` `web` |
 | `internal/webhooks` | core | `audit` `auth` `db` `httpx` `i18n` `jobs` `kernel` |
 | `internal/analytics` | feature | `audit` `auth` `db` `httpx` `i18n` `kernel` `settings` |
 | `internal/services` | feature | `admin` `analytics` `api` `auth` `chat` `db` `httpx` `kernel` `mailer` `media` `settings` |
