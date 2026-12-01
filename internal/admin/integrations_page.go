@@ -365,6 +365,28 @@ type integrationsPage struct {
 	TestOutcome        *mailTestOutcome
 	S3Profiles         []connectionView
 	ConnectionVersions map[string]string
+	Connections        []connectionView
+	General            *generalPage
+}
+
+func (p integrationsPage) CloudflareLamp() string {
+	if !p.Cloudflare.Configured || !p.SectionAvailable("cloudflare") {
+		return "not_checked"
+	}
+	if p.Cloudflare.ScopesMeta.Status == "failed" {
+		return "failed"
+	}
+	allPassed := p.Cloudflare.ScopesMeta.Status == "fresh" && len(p.Cloudflare.Scopes) > 0
+	for _, scope := range p.Cloudflare.Scopes {
+		if scope.Status == "incomplete" || scope.Status == "could_not_verify" {
+			return "failed"
+		}
+		allPassed = allPassed && scope.Status == "passed"
+	}
+	if allPassed {
+		return "passed"
+	}
+	return "not_checked"
 }
 
 func (h *handlers) renderIntegrations(w http.ResponseWriter, r *http.Request, status int, fields, form map[string]string, extra func(*integrationsPage)) {
@@ -390,7 +412,14 @@ func (h *handlers) renderIntegrations(w http.ResponseWriter, r *http.Request, st
 		page.addIssue("storage")
 		h.d.Log.Error("admin: integrations section unavailable", "section", "storage", "err", err, "request_id", httpx.RequestIDFromContext(r.Context()))
 	}
+	if values, err := generalSnapshot(r.Context(), h.d.DB); err == nil {
+		general := h.generalPageData(r, values, h.generalFromSnapshot(values), nil)
+		page.General = &general
+	} else {
+		h.d.Log.Error("admin: general settings unavailable in integrations", "err", err)
+	}
 	for _, p := range profiles {
+		page.Connections = append(page.Connections, viewConnection(p))
 		if p.Kind == "s3" {
 			page.S3Profiles = append(page.S3Profiles, viewConnection(p))
 			page.ConnectionVersions[p.ID] = p.Version

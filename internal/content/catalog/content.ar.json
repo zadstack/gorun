@@ -1,4 +1,7 @@
 {
+  "list.no_matches": "مفيش عناصر مطابقة للمرشحات دي.",
+  "list.clear_filters": "امسح المرشحات",
+  "list.create_first": "أنشئ أول %s",
   "validation.page_access": "اختر وضع حماية ورسالة وكلمة مرور صالحة.",
   "validation.title_to_publish": "أضف عنوانًا قبل النشر. العنوان هو اسم هذا العنصر في القوائم ونتائج البحث وتبويب المتصفح.",
   "comments.title": "التعليقات",

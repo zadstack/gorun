@@ -19,6 +19,7 @@ const recentAuditCount = 10
 type dashboardPage struct {
 	Widgets        []template.HTML
 	PersonalLayout bool
+	Attention      []dashboardAttentionItem
 }
 
 func (h *handlers) dashboard(w http.ResponseWriter, r *http.Request) {
@@ -29,6 +30,7 @@ func (h *handlers) dashboard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	page.PersonalLayout = len(state.Order) > 0
+	page.Attention = h.dashboardAttention(r)
 	widgets, err := h.dashboardRendered(r, false)
 	if err != nil {
 		h.serverError(w, r, err)

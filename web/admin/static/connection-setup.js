@@ -13,5 +13,18 @@
     button.addEventListener('click', () => { endpoint.value = fill(kind.value, provider.value, endpoint.value); endpoint.dispatchEvent(new Event('input', {bubbles: true})); endpoint.focus(); });
     [endpoint, kind, provider].forEach(el => { el.addEventListener('input', refresh); el.addEventListener('change', refresh); });
     refresh();
+    const testStatus = form.querySelector('[data-connection-testing]');
+    if (testStatus) {
+      form.addEventListener('submit', event => {
+        if (!testStatus.hidden) {
+          event.preventDefault();
+          return;
+        }
+        if (event.submitter?.name === 'save_and_test') {
+          testStatus.hidden = false;
+        }
+      });
+      window.addEventListener('pageshow', () => { testStatus.hidden = true; });
+    }
   });
 })();

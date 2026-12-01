@@ -63,6 +63,11 @@ func (h *handlers) renderGeneral(w http.ResponseWriter, r *http.Request, status 
 		h.serverError(w, r, err)
 		return
 	}
+	data := h.generalPageData(r, values, form, fields)
+	h.tpl.RenderWith(w, r, status, "admin", "pages/settings/general.html", data)
+}
+
+func (h *handlers) generalPageData(r *http.Request, values map[string]string, form generalInput, fields map[string]string) generalPage {
 	token := generalEditToken(values)
 	if _, ok := r.PostForm["edit_token"]; ok {
 		token = r.PostForm.Get("edit_token")
@@ -90,7 +95,7 @@ func (h *handlers) renderGeneral(w http.ResponseWriter, r *http.Request, status 
 			}
 		}
 	}
-	h.tpl.RenderWith(w, r, status, "admin", "pages/settings/general.html", data)
+	return data
 }
 
 func (h *handlers) settingsGeneral(w http.ResponseWriter, r *http.Request) {

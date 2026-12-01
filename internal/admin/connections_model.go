@@ -40,6 +40,7 @@ type connectionRecord struct {
 	TestCount    int    `json:"test_count,omitempty"`
 	TestProtocol string `json:"test_protocol,omitempty"`
 	TestVersion  string `json:"test_version,omitempty"`
+	TestIssue    string `json:"test_issue,omitempty"`
 }
 
 type connectionSecrets struct {
@@ -135,6 +136,7 @@ func changedConnection(c connectionRecord) connectionRecord {
 	c.Version = db.NewID()
 	c.TestedAt = ""
 	c.TestStatus = ""
+	c.TestIssue = ""
 	c.TestCount = 0
 	c.TestProtocol = ""
 	c.TestVersion = ""
@@ -143,11 +145,13 @@ func changedConnection(c connectionRecord) connectionRecord {
 func recordConnectionProbe(c connectionRecord, result connectionProbeResult, err error) connectionRecord {
 	c.TestedAt = time.Now().UTC().Format(time.RFC3339)
 	c.TestStatus = "pass"
+	c.TestIssue = ""
 	c.TestVersion = c.Version
 	c.TestCount = result.Count
 	c.TestProtocol = result.Protocol
 	if err != nil {
 		c.TestStatus = "fail"
+		c.TestIssue = connectionTestIssue(err)
 		c.TestCount = 0
 		c.TestProtocol = ""
 	}

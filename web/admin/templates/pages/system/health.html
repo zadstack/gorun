@@ -17,7 +17,7 @@
       {{else if eq .Status "warn"}}<span class="inline-flex w-14 justify-center rounded-chip border border-amber bg-amber-soft text-amber-text px-1.5 py-0.5 text-[11px] font-mono uppercase">{{t "admin.health.status_warn"}}</span>
       {{else}}<span class="inline-flex w-14 justify-center rounded-chip border border-red bg-red-soft text-red px-1.5 py-0.5 text-[11px] font-mono uppercase">{{t "admin.health.status_fail"}}</span>{{end}}
       <span class="text-sm font-medium">{{if or (eq .Name "database") (eq .Name "jobs") (eq .Name "disk") (eq .Name "mail") (eq .Name "schema") (eq .Name "backups")}}{{t (print "operator.health." .Name)}}{{else}}{{.Name}}{{end}}</span>
-      <span class="text-muted-foreground text-xs" dir="ltr">{{.Detail}}</span>
+      <span class="text-muted-foreground text-xs break-all" dir="ltr">{{.Detail}}</span>
     </li>
     {{end}}
   </ul>
@@ -32,7 +32,7 @@
     <li class="py-2 flex flex-wrap items-center gap-3" data-observation="{{.Kind}}/{{.Key}}" data-status="{{.Status}}">
       <span class="inline-flex w-16 justify-center rounded-chip border px-1.5 py-0.5 text-[11px] font-mono uppercase {{if eq .Status "fresh"}}border-green bg-green-soft text-green{{else if eq .Status "failed"}}border-red bg-red-soft text-red{{else if or (eq .Status "stale") (eq .Status "waiting") (eq .Status "running")}}border-amber bg-amber-soft text-amber-text{{else}}border-line bg-panel-2 text-muted-foreground{{end}}">{{t (print "admin.health.status_" .Status)}}</span>
       <span class="text-sm font-mono" dir="ltr">{{.Kind}} · {{.Key}}</span>
-      <span class="text-muted-foreground text-xs" dir="ltr">{{if .Saved}}{{t "admin.health.observation_saved" (age .Saved.AgeSeconds)}}{{else}}{{t "admin.health.observation_none"}}{{end}}{{if .Attempt}}{{if .Attempt.Error}} · {{t "admin.health.observation_attempt" .Attempt.Status}}: {{.Attempt.Error}}{{end}}{{end}}</span>
+      <span class="text-muted-foreground text-xs break-all" dir="ltr">{{if .Saved}}{{t "admin.health.observation_saved" (age .Saved.AgeSeconds)}}{{else}}{{t "admin.health.observation_none"}}{{end}}{{if .Attempt}}{{if .Attempt.Error}} · {{t "admin.health.observation_attempt" .Attempt.Status}}: {{.Attempt.Error}}{{end}}{{end}}</span>
     </li>
     {{end}}
   </ul>
@@ -86,9 +86,9 @@
     <div class="rounded border {{if .Jobs.Dead}}border-red bg-red-soft text-red{{else}}border-line bg-bg{{end}} p-2"><dt class="font-mono text-[11px] uppercase tracking-wide {{if not .Jobs.Dead}}text-muted-foreground{{end}}">{{t "admin.jobs.status_dead"}}</dt><dd class="font-mono text-lg" data-stat="dead">{{.Jobs.Dead}}</dd></div>
     <div class="rounded border border-line bg-bg p-2"><dt class="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{{t "admin.jobs.status_done"}}</dt><dd class="font-mono text-lg" data-stat="done">{{.Jobs.Done}}</dd></div>
   </dl>
-  <h3 class="font-bold mb-2">{{t "admin.health.failed_jobs"}}</h3>
+  <h3 id="h-failed-jobs" class="font-bold mb-2">{{t "admin.health.failed_jobs"}}</h3>
   {{if .FailedJobs}}
-  <div class="overflow-x-auto">
+  <div class="relative overflow-x-auto" role="region" aria-labelledby="h-failed-jobs" tabindex="0">
     <table class="w-full text-start">
       <thead class="border-b border-line"><tr>
         <th scope="col" class="text-start px-2 py-1.5 font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{{t "admin.jobs.kind"}}</th>

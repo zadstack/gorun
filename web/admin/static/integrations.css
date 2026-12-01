@@ -38,3 +38,41 @@
   .integrations-tools input, .integrations-tools select { min-block-size: 2.75rem; min-inline-size: 0; max-inline-size: 75%; }
   .integrations button, .integrations summary { min-block-size: 2.75rem; }
 }
+
+.settings-hub-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem 1rem;
+}
+.settings-hub-header h1 { font-size: 1.6rem; font-weight: 750; }
+.settings-hub-header p { margin-block-start: .25rem; color: var(--muted-foreground); }
+.integrations[data-integrations-live] { display: grid; gap: .625rem; }
+.integrations[data-integrations-live] > * { margin-block: 0; }
+.integrations[data-integrations-live] > [data-live-region="issues"]:empty { display: none; }
+.settings-accordion { display: grid; gap: .4rem; }
+.settings-panel {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: .75rem;
+  background: var(--panel);
+}
+.settings-panel > summary {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  min-block-size: 2.75rem;
+  padding: .4rem .75rem;
+  cursor: pointer;
+  font-weight: 650;
+  list-style: none;
+}
+.settings-panel > summary::-webkit-details-marker { display: none; }
+.settings-panel > summary:focus-visible { outline: 2px solid var(--blue); outline-offset: -3px; }
+.settings-panel > summary > svg { inline-size: 1.15rem; block-size: 1.15rem; flex: none; }
+.settings-panel > summary > span:first-of-type { flex: 1; }
+.settings-panel[open] > summary { border-block-end: 1px solid var(--line); }
+.settings-panel[open] > summary .settings-chevron { transform: rotate(180deg); }
+.settings-panel-body { min-inline-size: 0; padding: .75rem; }
+.settings-panel-status { font-size: var(--fs-sm); font-weight: 500; }

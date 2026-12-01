@@ -56,6 +56,8 @@ func TestHealthReportsJobsBacklog(t *testing.T) {
 		t.Fatalf("queued backlog not reported: %v", m)
 	}
 
+	_, dashboard := s.do("GET", "/admin", nil)
+	mustContain(t, dashboard, "Jobs that ran out of retries", `href="/admin/system/jobs?status=dead"`)
 	resp, _ = s.post("/admin/system/jobs/"+ids[0]+"/retry", url.Values{"back": {"/admin/system/health"}})
 	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/admin/system/health" {
 		t.Fatalf("retry: %d %q", resp.StatusCode, resp.Header.Get("Location"))
@@ -91,4 +93,20 @@ func TestJobsPageFiltersAndPreview(t *testing.T) {
 	if resp, _ := s.do("GET", "/admin/system/jobs", nil); resp.StatusCode != http.StatusForbidden {
 		t.Fatalf("editor jobs: %d", resp.StatusCode)
 	}
+}
+
+func TestDashboardLinksToOverdueBackup(t *testing.T) {
+	s := boot(t)
+	s.login("admin@example.com", "admin", "en")
+	ctx := context.Background()
+	settings := s.app.Deps.Settings
+	if err := settings.Set(ctx, admin.SettingBackupScheduleHours, 24); err != nil {
+		t.Fatal(err)
+	}
+	last := time.Now().Add(-26 * time.Hour).UTC().Format(time.RFC3339)
+	if err := settings.Set(ctx, admin.SettingBackupScheduleLast, last); err != nil {
+		t.Fatal(err)
+	}
+	_, page := s.do("GET", "/admin", nil)
+	mustContain(t, page, "Automatic backups need review", "The verified automatic backup is overdue", "Check backups")
 }

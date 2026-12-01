@@ -4,6 +4,16 @@
   // The regions the navigation projection owns (partials/workspace-navigation):
   // the dashboard directory, the sidebar sections and the contextual tabs.
   const selectors = ['.workspace-tool-groups','[data-navigation-sections]','[data-workspace-context-navigation]'];
+  function revealCurrentPage() {
+    const current = document.querySelector('.admin-section-pages a[aria-current="page"]');
+    const list = current?.closest('ul');
+    if (!list || list.scrollWidth <= list.clientWidth) return;
+    const page = current.closest('li').getBoundingClientRect();
+    const viewport = list.getBoundingClientRect();
+    if (page.left < viewport.left) list.scrollLeft += page.left - viewport.left;
+    else if (page.right > viewport.right) list.scrollLeft += page.right - viewport.right;
+  }
+
   // Swap every navigation region from a rendered projection, keeping focus on the
   // same destination when the focused control was inside a replaced region.
   function applyProjection(doc) {
@@ -15,6 +25,7 @@
       const current = document.querySelector(selector), next = doc.querySelector(selector);
       if (current && next) current.replaceChildren(...[...next.childNodes].map(node => document.importNode(node, true)));
     }
+    revealCurrentPage();
     window.lucide?.createIcons(); // the swapped regions carry {{icon}} placeholders
     if (restoreFocus) {
       let target;
@@ -49,6 +60,10 @@
       if (error.name !== 'AbortError') console.warn('Workspace shortcuts will refresh on the next navigation.', error);
     }
   }
+  revealCurrentPage();
+  document.addEventListener('htmx:afterSettle', event => {
+    if (event.detail.target?.id === 'main') revealCurrentPage();
+  });
   document.addEventListener('gorun:dashboard-pins-changed', refreshTools);
   window.addEventListener('pagehide', () => controller?.abort());
 })();
