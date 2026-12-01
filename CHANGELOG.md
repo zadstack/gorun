@@ -9,7 +9,7 @@ All notable changes to GoRun are recorded here. The format follows
 
 ### Upgrade notes
 
-- Upgrade from 0.29.x with `gorun upgrade` or the container image runbook. This release requires no database migrations, new environment variables, or dependency changes. See [the upgrade notes](docs/UPGRADE.md#030-upgrade-notes).
+- Upgrade from 0.29.x with `gorun upgrade` or the container image runbook. This release requires no database migrations or new environment variables. See [the upgrade notes](docs/UPGRADE.md#030-upgrade-notes).
 
 ### Added
 
@@ -26,6 +26,11 @@ All notable changes to GoRun are recorded here. The format follows
 ### Fixed
 
 - System Health keeps its failed jobs table inside the viewport on mobile, and contextual navigation reveals the current page.
+
+### Dependencies
+
+- Updated libopenapi to 0.44.0 and the SQLite driver to 1.63.0.
+- Updated Playwright to 1.65.1 and Node.js types to 26.6.11 for browser tests.
 
 ## [0.29.0] - 2026-11-28
 

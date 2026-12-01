@@ -452,8 +452,8 @@ Related: [STORAGE.md](STORAGE.md) (backup schedule / retain-N),
 
 ## 0.30 upgrade notes
 
-GoRun 0.30 requires no database migrations, new environment variables, or
-dependency changes. Upgrade from 0.29.x using the normal binary or container
+GoRun 0.30 requires no database migrations or new environment variables.
+The release bundles the updated SQLite driver. Upgrade from 0.29.x using the normal binary or container
 procedure above. Existing settings and credentials are reused. After upgrading,
 open the admin dashboard and the Integrations workspace to verify navigation and
 saved connection statuses. Select **Save and test** only when you intend to run
