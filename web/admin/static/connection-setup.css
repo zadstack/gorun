@@ -140,3 +140,39 @@
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
+
+.settings-lamp {
+  display: inline-block;
+  inline-size: .55rem;
+  block-size: .55rem;
+  margin-inline-end: .4rem;
+  border-radius: 50%;
+  background: var(--muted-foreground);
+  vertical-align: middle;
+}
+.settings-lamp[data-state="passed"] {
+  background: #22c55e;
+  box-shadow: 0 0 .5rem #22c55e65;
+}
+.settings-lamp[data-state="failed"] { background: #ef4444; }
+.connection-name-lamp { display: none; }
+@media (max-width: 640px) {
+  .connection-name-lamp { display: inline-flex; flex: none; }
+  .connection-name-lamp .settings-lamp { margin: 0; }
+}
+
+.connection-verdict {
+  margin-block: .75rem;
+  padding: .75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--panel);
+}
+.connection-verdict[data-result="pass"] { border-inline-start: .25rem solid var(--green); }
+.connection-verdict[data-result="fail"] { border-inline-start: .25rem solid var(--red); }
+.connection-verdict time, .connection-verdict-date {
+  color: var(--muted-foreground);
+  font-size: .75rem;
+}
+.connection-verdict time { margin-inline-start: .5rem; }
+.connection-verdict-date { display: block; margin-block-start: .25rem; }

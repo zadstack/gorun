@@ -6,6 +6,19 @@
 {{$welcome := ""}}{{with user}}{{$welcome = t "core.dashboard.welcome" .Name}}{{end}}
 {{template "partials/page-header" (dict "Title" (t "core.dashboard.title") "Subtitle" $welcome "Class" "dashboard-page-heading")}}
 {{if .Widgets}}
+{{with .Attention}}
+<section class="dashboard-attention" aria-labelledby="dashboard-attention-title">
+  <header>{{icon "triangle-alert"}}<h2 id="dashboard-attention-title">{{t "admin.dashboardattention.title"}}</h2></header>
+  {{if gt (len .) 4}}
+    {{template "dashboard/attention_rows" (slice . 0 4)}}
+    <details class="dashboard-more-alerts"><summary>{{t "admin.dashboardattention.more"}}</summary>
+      {{template "dashboard/attention_rows" (slice . 4)}}
+    </details>
+  {{else}}
+    {{template "dashboard/attention_rows" .}}
+  {{end}}
+</section>
+{{end}}
 <details class="audit-customize" data-dashboard-customize><summary>{{t "auditworkspace.customize"}}</summary>
 <div class="dashboard-layout-toolbar" data-layout-toolbar data-saving="{{t "dashboardlayout.saving"}}" data-saved="{{t "dashboardlayout.saved"}}" data-error="{{t "dashboardlayout.error"}}" data-conflict="{{t "dashboardlayout.conflict"}}">
  <p>{{t "dashboardlayout.help"}}</p><button type="button" data-layout-reset>{{t "dashboardlayout.reset"}}</button>
@@ -18,4 +31,19 @@
 {{else}}
 <div class="rounded border border-line bg-panel p-4 text-muted-foreground">{{t "core.dashboard.empty"}}</div>
 {{end}}
+{{end}}
+
+{{define "dashboard/attention_rows"}}
+<ul>
+    {{range .}}
+    <li>
+      <span class="dashboard-attention-icon" aria-hidden="true">{{icon .Icon}}</span>
+      <div class="dashboard-attention-copy">
+        <strong>{{if .Name}}<bdi>{{.Name}}</bdi>{{else}}{{t .TitleKey}}{{if .Count}} <bdi>({{.Count}})</bdi>{{end}}{{end}}</strong>
+        <p>{{if .Name}}{{t .TitleKey}}{{if .At}} · {{end}}{{end}}{{with .DetailKey}}{{t .}}{{end}}{{if .At}}{{if .Count}}{{t "admin.dashboardattention.latest"}} · {{else if .DetailKey}} · {{end}}{{datetime .At}}{{end}}</p>
+      </div>
+      <a class="btn btn-secondary" href="{{.Href}}">{{t .ActionKey}}{{icon "chevron-right" "rtl:rotate-180"}}</a>
+    </li>
+    {{end}}
+</ul>
 {{end}}

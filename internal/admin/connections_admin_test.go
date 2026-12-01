@@ -43,7 +43,7 @@ func TestConnectionsSaveSecretsPreserveClearAndActivate(t *testing.T) {
 		t.Fatal("encrypted token not recoverable")
 	}
 	_, body := s.do("GET", "/admin/settings/connections?edit="+row["id"].(string), nil)
-	mustContain(t, body, "Writing provider", "Saved · not tested")
+	mustContain(t, body, "Writing provider", "Needs a test")
 	mustNotContain(t, body, "private-test-token", secret)
 	if s.app.Deps.Settings.GetString(context.Background(), "ai.provider", "") != "" {
 		t.Fatal("save silently activated AI")
@@ -171,4 +171,40 @@ func TestConnectionActivationRejectsChangedGlobalAI(t *testing.T) {
 	if r.StatusCode != 409 {
 		t.Fatal("stale activation accepted", r.StatusCode)
 	}
+}
+
+func TestConnectionSaveAndTestShowsCurrentFailureOnDashboard(t *testing.T) {
+	s := boot(t)
+	s.login("admin@example.com", "admin", "en")
+	form := url.Values{
+		"name": {"Demo storage"}, "kind": {"s3"}, "endpoint": {"https://storage.example"},
+		"bucket": {"preview-media"}, "region": {"auto"}, "save_and_test": {"1"},
+	}
+	resp, _ := s.post("/admin/settings/connections", form)
+	row := savedConnection(t, s)
+	id, version := row["id"].(string), row["version"].(string)
+	editor := "/admin/settings/connections?edit=" + id
+	if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != editor+"#connection-test-result" {
+		t.Fatalf("save and test: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+	}
+	if row["test_status"] != "fail" || row["test_issue"] != "storage" || row["test_version"] != version || row["tested_at"] == nil {
+		t.Fatalf("expected current test evidence, got status %v issue %v", row["test_status"], row["test_issue"])
+	}
+	_, body := s.do("GET", editor, nil)
+	mustContain(t, body, "Check the bucket name, region, and access keys.")
+	_, body = s.do("GET", "/admin", nil)
+	mustContain(t, body, "Needs attention", "Demo storage", "#connection-test-result")
+	form.Del("save_and_test")
+	form.Set("name", "Renamed storage")
+	form.Set("id", id)
+	form.Set("version", version)
+	if resp, _ := s.post("/admin/settings/connections", form); resp.StatusCode != http.StatusSeeOther {
+		t.Fatalf("save without test: %d", resp.StatusCode)
+	}
+	row = savedConnection(t, s)
+	if row["test_status"] != nil || row["test_issue"] != nil || row["tested_at"] != nil {
+		t.Fatal("a changed configuration retained the old test evidence")
+	}
+	_, body = s.do("GET", "/admin", nil)
+	mustNotContain(t, body, editor+"#connection-test-result", "Connection test failed")
 }

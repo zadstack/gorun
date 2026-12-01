@@ -105,10 +105,10 @@
       <p class="field-help bulk-bar-scope" data-bulk-scope>{{t "content.list.bulk_scope"}}</p>
     </div>
     {{end}}
-    {{if .Tree}}{{if .TreeTruncated}}<p class="border border-amber rounded p-3 mb-3" role="status">{{t "content.ux.tree_limit"}} <a class="underline" href="{{.TableURL}}">{{t "content.ux.table"}}</a></p>{{end}}
+    {{if and .Tree .TreeRoots}}{{if .TreeTruncated}}<p class="border border-amber rounded p-3 mb-3" role="status">{{t "content.ux.tree_limit"}} <a class="underline" href="{{.TableURL}}">{{t "content.ux.table"}}</a></p>{{end}}
     {{if .CanBulk}}<label class="flex items-center gap-2 min-h-11"><input type="checkbox" data-select-all>{{t "content.list.select_all"}}</label>{{end}}
     <ul class="content-tree border border-line rounded bg-panel p-3">{{range .TreeRoots}}{{template "content/tree_node" .}}{{else}}<li>{{t "content.list.empty"}}</li>{{end}}</ul>
-    {{else}}<div class="rounded border border-line bg-panel overflow-x-auto">
+    {{else if and (not .Tree) .Rows}}<div class="relative rounded border border-line bg-panel overflow-x-auto" role="region" aria-label="{{t "content.ux.table"}}" tabindex="0">
       <table class="w-full text-sm">
         <thead class="bg-panel-2">
           <tr class="text-start">
@@ -116,7 +116,7 @@
                 data-select-all></th>{{end}}
             <th scope="col" class="px-3 py-2 text-start font-mono text-[11px] uppercase text-muted-foreground">{{t "content.list.title"}}</th>
             <th scope="col" class="px-3 py-2 text-start font-mono text-[11px] uppercase text-muted-foreground">{{t "content.list.status"}}</th>
-            <th scope="col" class="px-3 py-2 text-end font-mono text-[11px] uppercase text-muted-foreground">{{t "content.list.updated"}}</th>
+            <th scope="col" class="content-list-updated px-3 py-2 text-end font-mono text-[11px] uppercase text-muted-foreground">{{t "content.list.updated"}}</th>
           </tr>
         </thead>
         <tbody>
@@ -126,14 +126,13 @@
             <td class="px-3 py-2"><a href="{{.EditURL}}" class="font-medium text-blue hover:text-blue-hover" dir="auto">{{if .Title}}{{.Title}}{{else}}{{t "content.list.untitled"}}{{end}}</a>
               <div class="font-mono text-xs text-muted-foreground" dir="auto">{{.Slug}}</div>{{if .ParentTitle}}<small class="text-muted-foreground">↳ {{.ParentTitle}}</small>{{end}}</td>
             <td class="px-3 py-2">{{template "content/status_chip" .Status}}<small class="block text-muted-foreground mt-1">{{.Locale}}{{if .AuthorName}} · {{.AuthorName}}{{end}}</small></td>
-            <td class="px-3 py-2 text-end font-mono text-xs text-muted-foreground">{{datetime .UpdatedAt}}</td>
+            <td class="content-list-updated px-3 py-2 text-end font-mono text-xs text-muted-foreground">{{datetime .UpdatedAt}}</td>
           </tr>
-          {{else}}
-          <tr><td colspan="4" class="px-3 py-8 text-center text-muted-foreground">{{t "content.list.empty"}}</td></tr>
           {{end}}
         </tbody>
       </table>
-    </div>{{end}}
+    </div>
+    {{else}}{{template "content/list_empty" .}}{{end}}
   </form>
   {{if gt .Links.Pages 1}}
   <nav class="mt-4 flex items-center justify-between" aria-label="{{t "core.pagination.summary" .Links.Page .Links.Pages}}">
@@ -153,3 +152,16 @@
 
 {{define "content/tree_node"}}<li data-tree-row="{{.Row.ID}}" class="py-2 border-b border-line last:border-b-0">{{if .Children}}<details open><summary class="cursor-pointer">{{template "content/tree_title" .}}</summary><ul class="content-tree-children">{{range .Children}}{{template "content/tree_node" .}}{{end}}</ul></details>{{else}}{{template "content/tree_title" .}}{{end}}</li>{{end}}
 {{define "content/tree_title"}}<span class="inline-flex flex-wrap items-center gap-2 max-w-full">{{if .CanSelect}}<input type="checkbox" name="ids" value="{{.Row.ID}}" aria-label="{{t "content.list.select"}} {{.Row.Title}}">{{end}}<a class="text-blue font-medium break-words min-w-0" href="{{.Row.EditURL}}">{{or .Row.Title (t "content.list.untitled")}}</a>{{template "content/status_chip" .Row.Status}}<small class="text-muted-foreground">{{.Row.Locale}}{{if .Row.AuthorName}} · {{.Row.AuthorName}}{{end}}</small></span>{{if .Path}}<small class="block text-muted-foreground break-words">{{.Path}}</small>{{end}}{{if .ParentMissing}}<small class="block text-muted-foreground">{{t "content.ux.parent_outside"}}</small>{{end}}{{end}}
+
+{{define "content/list_empty"}}
+<div class="admin-empty content-empty">
+  {{icon "file-text"}}
+  {{if or .Search .Status .Locale .Author .View}}
+    <p>{{t "content.list.no_matches"}}</p>
+    <a class="btn btn-secondary" href="{{.BaseURL}}{{if .Tree}}?layout=tree{{end}}">{{t "content.list.clear_filters"}}</a>
+  {{else}}
+    <p>{{t "content.list.empty"}}</p>
+    {{if .CanCreate}}<a class="btn btn-primary" href="{{.BaseURL}}/new">{{icon "plus"}}{{t "content.list.create_first" .TypeName}}</a>{{end}}
+  {{end}}
+</div>
+{{end}}

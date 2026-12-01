@@ -16,9 +16,9 @@ import (
 )
 
 type connectionView struct {
-	ID, Version, Name, Kind, Endpoint, Host, Provider, Model, Bucket, Region, TestedAt, TestStatus, TestProtocol string
-	TestCount                                                                                                    int
-	SecretSet                                                                                                    bool
+	ID, Version, Name, Kind, Endpoint, Host, Provider, Model, Bucket, Region, TestedAt, TestStatus, TestProtocol, TestIssue string
+	TestCount                                                                                                               int
+	SecretSet                                                                                                               bool
 }
 
 func viewConnection(c connectionRecord) connectionView {
@@ -26,7 +26,7 @@ func viewConnection(c connectionRecord) connectionView {
 	if u, e := url.Parse(c.Endpoint); e == nil {
 		host = u.Host
 	}
-	return connectionView{Host: host, ID: c.ID, Version: c.Version, Name: c.Name, Kind: c.Kind, Endpoint: c.Endpoint, Provider: c.Provider, Model: c.Model, Bucket: c.Bucket, Region: c.Region, TestedAt: c.TestedAt, TestStatus: c.TestStatus, TestCount: c.TestCount, TestProtocol: c.TestProtocol, SecretSet: c.Secret != ""}
+	return connectionView{Host: host, ID: c.ID, Version: c.Version, Name: c.Name, Kind: c.Kind, Endpoint: c.Endpoint, Provider: c.Provider, Model: c.Model, Bucket: c.Bucket, Region: c.Region, TestedAt: c.TestedAt, TestStatus: c.TestStatus, TestCount: c.TestCount, TestProtocol: c.TestProtocol, TestIssue: c.TestIssue, SecretSet: c.Secret != ""}
 }
 
 type metricoolConnectionSummary struct {
@@ -182,6 +182,12 @@ func (h *handlers) connectionsSave(w http.ResponseWriter, r *http.Request) {
 		h.connectionError(w, r, err)
 		return
 	}
+	if r.PostForm.Get("save_and_test") == "1" {
+		if h.runConnectionTest(w, r, c) {
+			redirect(w, r, connectionsAdminPath+"?edit="+url.QueryEscape(c.ID)+"#connection-test-result")
+		}
+		return
+	}
 	httpx.SetFlash(w, "success", "admin.connections.saved")
 	redirect(w, r, connectionsAdminPath)
 }
@@ -217,22 +223,28 @@ func (h *handlers) connectionsTest(w http.ResponseWriter, r *http.Request) {
 	if !ok {
 		return
 	}
+	if h.runConnectionTest(w, r, c) {
+		redirect(w, r, connectionsAdminPath)
+	}
+}
+
+func (h *handlers) runConnectionTest(w http.ResponseWriter, r *http.Request, c connectionRecord) bool {
 	s, err := h.connectionSecrets(c)
 	if err != nil {
 		h.connectionError(w, r, err)
-		return
+		return false
 	}
 	started := time.Now()
 	result, probeErr := probeConnection(r.Context(), c, s)
 	if err = h.writeConnection(r.Context(), recordConnectionProbe(c, result, probeErr), c.Version, "connections.test", false); err != nil {
 		h.connectionError(w, r, err)
-		return
+		return false
 	}
 	// The same evidence feeds the capability report, bound to this revision.
 	if err := h.observe.Record(r.Context(), kindConnection, c.ID, c.Version, observe.Result{Scope: "connectivity", Data: map[string]any{"count": result.Count, "protocol": result.Protocol}}, probeErr, time.Since(started)); err != nil {
 		h.d.Log.Warn("admin: record connection observation", "err", err)
 	}
-	redirect(w, r, "/admin/settings/connections")
+	return true
 }
 func (h *handlers) connectionsUseAI(w http.ResponseWriter, r *http.Request) {
 	c, ok := h.connectionAction(w, r)

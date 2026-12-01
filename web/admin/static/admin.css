@@ -195,7 +195,7 @@ details > summary:where(:not(.accordion *)) { display: list-item; }
 .dashboard-workspace:has(> :only-child) { grid-template-columns:minmax(0,1fr); }
 
 /* Softer workspace boundaries and denser content, without shrinking touch controls. */
-.admin-workspace #main { padding: var(--admin-space-lg) var(--admin-space-xl); }
+.admin-workspace #main { padding: var(--admin-space-md) var(--admin-space-lg); }
 .admin-workspace #main :is(section,article,details,fieldset,div).rounded { border-radius: var(--radius); }
 
 .admin-workspace .admin-page-heading { margin-bottom: var(--admin-space-md); }
@@ -515,8 +515,8 @@ details > summary:where(:not(.accordion *)) { display: list-item; }
 /* Page header: partials/page-header renders back link, title, subtitle, a
    muted ID detail and up to two actions. */
 .page-header {
-  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-3) var(--space-4);
-  padding-bottom: var(--space-3); margin-bottom: var(--space-4); border-bottom: 1px solid var(--line);
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--space-2) var(--space-3);
+  padding-bottom: var(--space-2); margin-bottom: var(--space-3); border-bottom: 1px solid var(--line);
 }
 .page-header-main { flex: 1 1 20rem; min-width: 0; }
 .page-header-back { display: inline-flex; align-items: center; gap: var(--space-1); margin-bottom: var(--space-1); color: var(--muted-foreground); font-size: var(--fs-sm); text-decoration: none; }
@@ -704,4 +704,42 @@ html[dir=rtl] .gp-palette-option[aria-selected=true] { box-shadow: inset -3px 0 
   color: var(--primary);
   border-block-end-color: var(--primary);
   font-weight: 650;
+}
+
+@media (max-width: 639px) {
+  .admin-job-summary {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .375rem .5rem;
+  }
+  .admin-job-name { overflow-wrap: anywhere; }
+  .admin-job-status { justify-self: end; }
+  .admin-job-attempts { grid-column: 2; }
+  .admin-job-summary > time { grid-column: 3; }
+}
+
+.admin-job-recovery {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem .75rem;
+  padding: .4rem .75rem;
+  border-block-start: 1px solid var(--line);
+}
+.admin-job-error { flex: 1 1 14rem; min-inline-size: 0; }
+.admin-job-error strong { color: var(--red); font-size: .75rem; }
+.admin-job-error p { color: var(--muted-foreground); font-size: .8125rem; overflow-wrap: anywhere; }
+
+
+@media (max-width: 639px) {
+  .admin-workspace .admin-topbar, .admin-workspace .admin-topbar .admin-account-actions { gap: .25rem; }
+  .admin-workspace .admin-topbar .admin-account-link,
+  .admin-workspace .admin-topbar .admin-logout {
+    justify-content: center;
+    min-inline-size: var(--control-h-touch);
+    min-block-size: var(--control-h-touch);
+    padding-inline: 0;
+  }
+  .admin-workspace .admin-topbar .admin-logout span { display: none; }
+  .admin-workspace .admin-topbar form[action="/admin/locale"] button { padding-inline: .45rem; }
 }

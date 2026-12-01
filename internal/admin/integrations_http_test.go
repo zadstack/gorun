@@ -312,7 +312,8 @@ func TestIntegrationsMailTestReportsAcceptanceNotDelivery(t *testing.T) {
 	host, port := smtp.hostPort()
 	u := s.login("integrations-mail@example.com", "admin", "en")
 	_, page := s.do("GET", "/admin/settings/integrations", nil)
-	token := extractInput(page, "edit_token")
+	_, mailSection, _ := strings.Cut(page, `id="integrations-mail"`)
+	token := extractInput(mailSection, "edit_token")
 	form := url.Values{"edit_token": {token}, "provider": {"smtp"}, "host": {host}, "port": {port}, "tls": {"none"}, "from": {"noreply@example.com"}, "from_name": {"Demo"}, "reply_to": {"support@example.com"}, "username": {"user"}, "password": {"SMTPSECRETTESTONLY"}}
 	resp, page := s.post("/admin/settings/integrations/mail", form)
 	if resp.StatusCode != http.StatusSeeOther {
@@ -365,7 +366,8 @@ func TestIntegrationsMailTestReportsAcceptanceNotDelivery(t *testing.T) {
 	rejecting := startFakeSMTP(t, true)
 	host, port = rejecting.hostPort()
 	_, page = s.do("GET", "/admin/settings/integrations", nil)
-	form.Set("edit_token", extractInput(page, "edit_token"))
+	_, mailSection, _ = strings.Cut(page, `id="integrations-mail"`)
+	form.Set("edit_token", extractInput(mailSection, "edit_token"))
 	form.Set("host", host)
 	form.Set("port", port)
 	form.Set("password", "")

@@ -13,7 +13,7 @@ body:has([data-dashboard-customize]:not([open])) .dashboard-grid[data-dashboard-
   --dashboard-gap: .75rem;
   --dashboard-padding: 1rem;
   position: relative;
-  padding: 1.25rem clamp(1rem, 2vw, 2rem);
+  padding: .875rem clamp(.75rem, 2vw, 1.5rem);
   background: var(--bg);
 }
 .admin-workspace #main:has(> [data-dashboard-layout]) > * { max-width: 74rem; margin-inline: auto; }
@@ -183,3 +183,57 @@ body:has([data-dashboard-customize][open]) .dashboard-grid > .workspace-tool-dir
 .admin-workspace .dashboard-grid [data-widget=analytics] > div:first-child,
 .admin-workspace .dashboard-grid .canvas-activity > header { flex-wrap: wrap; }
 .admin-workspace .dashboard-grid .onboarding-compact li > .onboarding-label { color: var(--ink); font-size: var(--dashboard-label); padding-block: .25rem; }
+
+.dashboard-attention {
+  margin-block: 0 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+}
+.dashboard-attention > header {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .625rem .875rem;
+  border-block-end: 1px solid var(--line);
+}
+.dashboard-attention > header svg { color: var(--amber-text); }
+.dashboard-attention h2 { font-size: 1rem; font-weight: 700; }
+.dashboard-attention li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: .625rem;
+  align-items: center;
+  padding: .375rem .875rem;
+}
+.dashboard-attention li + li { border-block-start: 1px solid var(--line); }
+.dashboard-attention-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.2rem;
+  block-size: 2.2rem;
+  border-radius: var(--radius-sm);
+  color: var(--primary-hover);
+  background: var(--accent);
+}
+.dashboard-attention-copy { overflow-wrap: anywhere; }
+.dashboard-attention-copy p { color: var(--muted-foreground); font-size: .8rem; }
+@media (max-width: 560px) {
+  .dashboard-attention li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    gap: .4rem;
+    padding-inline: .625rem;
+  }
+  .dashboard-attention-icon { inline-size: 1.75rem; block-size: 1.75rem; }
+  .dashboard-attention li > a { max-inline-size: 7rem; white-space: normal; text-align: center; line-height: 1.25; padding-inline: .4rem; }
+  .dashboard-attention li > a svg { display: none; }
+}
+
+.dashboard-more-alerts { border-block-start: 1px solid var(--line); }
+.dashboard-more-alerts > summary {
+  min-block-size: 44px;
+  padding: .625rem .875rem;
+  cursor: pointer;
+  color: var(--primary-hover);
+}
+.dashboard-more-alerts[open] > ul { border-block-start: 1px solid var(--line); }

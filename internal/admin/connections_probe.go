@@ -34,9 +34,47 @@ func decodeConnectionJSON(reader io.Reader, out any) error {
 	}
 	return nil
 }
+
+type connectionHTTPError int
+
+func (status connectionHTTPError) Error() string {
+	return fmt.Sprintf("provider returned HTTP %d", status)
+}
+
+func connectionTestIssue(err error) string {
+	var status connectionHTTPError
+	var storageStatus *media.S3StatusError
+	switch {
+	case errors.As(err, &status):
+	case errors.As(err, &storageStatus):
+		status = connectionHTTPError(storageStatus.Status)
+	default:
+		switch err.Error() {
+		case "provider could not be reached safely", "MCP provider could not be reached safely", "media: bucket could not be reached safely":
+			return "unreachable"
+		case "selected model was not listed":
+			return "model"
+		case "bucket configuration incomplete":
+			return "storage"
+		default:
+			return "response"
+		}
+	}
+	switch {
+	case status == 401 || status == 403:
+		return "credentials"
+	case status == 404:
+		return "endpoint"
+	case status == 429 || status >= 500:
+		return "provider"
+	default:
+		return "response"
+	}
+}
+
 func connectionStatus(resp *http.Response) error {
 	if resp.StatusCode/100 != 2 {
-		return fmt.Errorf("provider returned HTTP %d", resp.StatusCode)
+		return connectionHTTPError(resp.StatusCode)
 	}
 	return nil
 }

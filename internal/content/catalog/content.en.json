@@ -1,4 +1,7 @@
 {
+  "list.no_matches": "No items match these filters.",
+  "list.clear_filters": "Clear filters",
+  "list.create_first": "Create your first %s",
   "validation.page_access": "Choose a valid access mode, message and password.",
   "validation.title_to_publish": "Add a title before publishing. The title names this item in menus, search results and the browser tab.",
   "comments.title": "Comments",

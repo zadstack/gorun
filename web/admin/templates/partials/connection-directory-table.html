@@ -1,0 +1,62 @@
+{{define "partials/connection-directory-table"}}
+<section data-connections-table aria-labelledby="connection-list-heading">
+<h2 class="sr-only" id="connection-list-heading">{{t "connectionmetricool.profiles"}}</h2>
+<div data-connection-filters hidden>
+  <div class="connections-table-tools">
+    <label class="connections-search"><span class="sr-only">{{t "connectiontable.search"}}</span>{{icon "search"}}<input type="search" dir="auto" data-connection-search placeholder="{{t "connectiontable.search"}}"></label>
+    <label>{{t "admin.connections.kind"}}<select data-connection-type><option value="">{{t "connectiontable.all_types"}}</option><option value="ai">{{t "connectiontable.type_ai"}}</option><option value="mcp">MCP</option><option value="s3">{{t "connectiontable.type_s3"}}</option></select></label>
+  </div>
+  <span class="sr-only" role="status">{{t "connectiontable.matches"}} <span data-connection-count>{{len .}} / {{len .}}</span></span>
+</div>
+<p class="sr-only" id="connections-status-help">{{t "connectiontable.honest_status"}}</p>
+<div class="connections-table-scroll" role="region" aria-labelledby="connection-list-heading" tabindex="0"><table id="connections-directory-table" aria-describedby="connections-status-help"><caption class="sr-only">{{t "connectiontable.caption"}}</caption><thead><tr>
+<th scope="col">{{t "admin.connections.name"}}</th>
+<th scope="col">{{t "admin.connections.kind"}}</th>
+<th scope="col">{{t "connectiontable.credentials"}}</th>
+<th scope="col">{{t "connectiontable.status"}}</th>
+<th scope="col" data-connection-cell="host" hidden>{{t "connectiontable.host"}}</th>
+<th scope="col" data-connection-cell="model" hidden>{{t "connectiontable.target"}}</th>
+<th scope="col" data-connection-cell="tested" hidden>{{t "connectiontable.tested_at"}}</th>
+<th scope="col" data-connection-cell="storage" hidden>{{t "connectiontable.storage"}}</th>
+<th scope="col" data-connection-cell="protocol" hidden>{{t "connectiontable.test_details"}}</th>
+<th scope="col" data-connection-cell="identity" hidden>{{t "connectiontable.identity"}}</th>
+<th scope="col" aria-label="{{t "connectiontable.actions"}}"></th>
+</tr></thead><tbody>
+{{range .}}
+{{$target := printf "/admin/settings/connections?edit=%s#connection-editor" .ID}}
+<tr data-connection-id="{{.ID}}" data-kind="{{.Kind}}" data-status="{{if eq .TestStatus "pass"}}pass{{else if eq .TestStatus "fail"}}fail{{else}}untested{{end}}" data-search="{{.Name}} {{.Kind}} {{.Host}} {{.Provider}} {{.Model}} {{.Bucket}} {{.Region}} {{.ID}} {{.Version}}">
+  <th scope="row"><span class="connection-name">{{if eq .Kind "ai"}}{{icon "sparkles"}}{{else if eq .Kind "s3"}}{{icon "hard-drive"}}{{else}}{{icon "link"}}{{end}}<bdi>{{.Name}}</bdi><span class="connection-name-lamp" role="img" aria-label="{{if eq .TestStatus "pass"}}{{t "connectiontable.result_pass"}}{{else if eq .TestStatus "fail"}}{{t "connectiontable.result_fail"}}{{else}}{{t "connectiontable.untested"}}{{end}}">{{template "partials/connection-test-lamp" .TestStatus}}</span></span></th>
+  <td><span class="connections-type">{{if eq .Kind "ai"}}{{t "connectiontable.type_ai"}}{{else if eq .Kind "s3"}}{{t "connectiontable.type_s3"}}{{else}}MCP{{end}}</span></td>
+  <td><span class="connection-key-state {{if .SecretSet}}is-saved{{end}}" title="{{if .SecretSet}}{{t "connectiontable.auth_saved"}}{{else}}{{t "connectiontable.honest_status"}}{{end}}">{{if .SecretSet}}{{t "connectiontable.key_saved"}}{{else}}{{t "connectiontable.auth_absent"}}{{end}}</span></td>
+  <td data-test-status="{{.TestStatus}}">{{template "partials/connection-test-lamp" .TestStatus}}{{if eq .TestStatus "pass"}}<strong title="{{t "connectiontable.passed"}}">{{t "connectiontable.result_pass"}}</strong>{{else if eq .TestStatus "fail"}}<strong title="{{t "connectiontable.failed"}}">{{t "connectiontable.result_fail"}}</strong>{{else}}<span class="connection-key-state">{{t "admin.connectionworkflow.needs_test"}}</span>{{end}}{{with .TestedAt}}<span class="connection-verdict-date">{{datetime .}}</span>{{end}}</td>
+  <td data-connection-cell="host" hidden><bdi class="connections-host" title="{{.Host}}">{{if .Host}}{{.Host}}{{else}}—{{end}}</bdi></td>
+  <td data-connection-cell="model" hidden><bdi>{{if eq .Kind "ai"}}{{.Model}}{{else if eq .Kind "s3"}}{{.Bucket}}{{else}}—{{end}}</bdi></td>
+  <td data-connection-cell="tested" hidden>{{with .TestedAt}}<time datetime="{{.}}" dir="ltr">{{.}}</time>{{else}}—{{end}}</td>
+  <td data-connection-cell="storage" hidden>{{if eq .Kind "s3"}}<bdi>{{.Bucket}}</bdi><small>{{.Region}}</small>{{else}}—{{end}}</td>
+  <td data-connection-cell="protocol" hidden>{{if .TestProtocol}}<bdi>{{.TestProtocol}}</bdi>{{end}}{{if and (eq .TestStatus "pass") (ne .Kind "s3")}}<small>{{t "admin.connections.items_returned"}} {{.TestCount}}</small>{{else if not .TestProtocol}}—{{end}}</td>
+  <td data-connection-cell="identity" hidden><small>ID</small><code>{{.ID}}</code><small>{{t "connectiontable.version"}}</small><code>{{.Version}}</code></td>
+  <td><div class="connections-row-actions"><a href="{{$target}}" title="{{t "core.action.row_actions" .Name}}">{{t "connectiontable.manage"}}</a></div></td>
+</tr>
+{{else}}<tr><td colspan="5" class="connections-empty">{{t "connectiontable.empty"}}</td></tr>{{end}}
+<tr data-connection-no-results hidden><td colspan="5">{{t "connectiontable.no_matches"}}</td></tr>
+</tbody></table></div>
+  <details class="connections-columns" data-connection-columns hidden>
+    <summary>{{t "connectiontable.details"}}</summary>
+    <div>
+      <label>{{t "connectiontable.status"}} <select data-connection-status><option value="">{{t "connectiontable.all_statuses"}}</option><option value="pass">{{t "connectiontable.passed"}}</option><option value="fail">{{t "connectiontable.failed"}}</option><option value="untested">{{t "connectiontable.untested"}}</option></select></label>
+      <button class="btn btn-secondary" type="button" data-connection-reset>{{t "connectiontable.reset_filters"}}</button>
+      <fieldset>
+        <legend>{{t "connectiontable.columns"}}</legend>
+        <label><input type="checkbox" data-connection-column="host"> {{t "connectiontable.host"}}</label>
+        <label><input type="checkbox" data-connection-column="model"> {{t "connectiontable.target"}}</label>
+        <label><input type="checkbox" data-connection-column="storage"> {{t "connectiontable.storage"}}</label>
+        <label><input type="checkbox" data-connection-column="protocol"> {{t "connectiontable.test_details"}}</label>
+        <label><input type="checkbox" data-connection-column="tested"> {{t "connectiontable.tested_at"}}</label>
+        <label><input type="checkbox" data-connection-column="identity"> {{t "connectiontable.identity"}}</label>
+      </fieldset>
+    </div>
+  </details>
+</section>
+{{end}}
+
+{{define "partials/connection-test-lamp"}}<span class="settings-lamp" data-state="{{if eq . "pass"}}passed{{else if eq . "fail"}}failed{{else}}not_checked{{end}}" aria-hidden="true"></span>{{end}}
