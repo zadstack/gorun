@@ -81,7 +81,7 @@ func (h *handlers) errorInventory(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	for i := range rows {
-		if rows[i].Source == "runtime" {
+		if rows[i].Source == "runtime" && rows[i].Category != "browser" {
 			rows[i].Href = "/admin/system/health"
 		}
 	}

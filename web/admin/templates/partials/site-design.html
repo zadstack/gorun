@@ -7,7 +7,7 @@
 <div class="site-design-saved"><span class="site-design-saved-label">{{t "sitedesign.saved"}}</span><strong>{{.Title}}</strong><span>{{t "sitedesign.theme"}}: <bdi>{{.Theme}}</bdi></span><span class="site-design-swatches" aria-label="{{t "sitedesign.palette"}}"><i style="background-color:{{.Accent}}" title="{{.Accent}}"></i><i style="background-color:{{.Background}}" title="{{.Background}}"></i><i style="background-color:{{.Text}}" title="{{.Text}}"></i></span></div>
 </header>
 <nav class="site-design-tabs" aria-label="{{t "sitedesign.title"}}">
-{{if .CanBuild}}<a href="/admin/site-builder" {{if .Build}}aria-current="page"{{end}}><span aria-hidden="true">1</span><span><strong>{{t "sitedesign.build"}}</strong><small>{{t "sitedesign.build_help"}}</small></span></a>{{end}}
-<a href="/admin/appearance/identity" {{if not .Build}}aria-current="page"{{end}}><span aria-hidden="true">{{if .CanBuild}}2{{else}}✓{{end}}</span><span><strong>{{t "sitedesign.identity"}}</strong><small>{{t "sitedesign.identity_help"}}</small></span></a>
+{{if .CanBuild}}<a href="/admin/site-builder" {{if .Build}}aria-current="page"{{end}}><span><strong>{{t "sitedesign.build"}}</strong><small>{{t "sitedesign.build_help"}}</small></span></a>{{end}}
+<a href="/admin/appearance/identity" {{if not .Build}}aria-current="page"{{end}}><span><strong>{{t "sitedesign.identity"}}</strong><small>{{t "sitedesign.identity_help"}}</small></span></a>
 </nav>
 </div>

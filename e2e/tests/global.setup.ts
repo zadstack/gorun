@@ -1,3 +1,4 @@
+import { adminStorageState } from '../lib/test-paths.ts';
 // Setup project: creates the first administrator through /admin/setup (only
 // possible once per data dir), then signs in through the login form and saves
 // the session for every other spec.
@@ -37,5 +38,5 @@ setup('first admin via /admin/setup, then login', async ({ page }) => {
   await expect(page).toHaveURL(/\/admin\/?$/);
 
   mkdirSync('.auth', { recursive: true });
-  await page.context().storageState({ path: '.auth/admin.json' });
+  await page.context().storageState({ path: adminStorageState() });
 });

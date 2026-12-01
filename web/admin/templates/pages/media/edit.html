@@ -3,15 +3,15 @@
 {{$m := .Media}}
 <a href="/admin/media" class="inline-flex items-center gap-1 text-blue hover:text-blue-hover mb-3">{{icon "arrow-left" "w-4 h-4 rtl:rotate-180"}}{{t "media.edit.back"}}</a>
 <h1 class="text-[22px] font-bold mb-4 break-all">{{$m.Title}}</h1>
-<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+<div class="admin-split">
   <div class="rounded border border-line bg-panel p-4 flex items-center justify-center min-h-[240px]">
     {{if .Item.IsImage}}<img src="{{$m.URL}}" alt="{{$m.Alt}}" class="max-h-[60vh] max-w-full">
     {{else if eq $m.Mime "video/mp4"}}<video src="{{$m.URL}}" controls class="max-h-[60vh] max-w-full"></video>
     {{else if eq $m.Mime "audio/mpeg"}}<audio src="{{$m.URL}}" controls class="w-full"></audio>
     {{else}}<a href="{{$m.URL}}" class="inline-flex flex-col items-center gap-2 text-blue hover:text-blue-hover">{{icon .Item.Icon "w-10 h-10"}}<span>{{t "media.action.open"}}</span></a>{{end}}
   </div>
-  <div class="space-y-4">
-    <form method="post" action="/admin/media/{{$m.ID}}" class="rounded border border-line bg-panel p-4 space-y-4">
+  <div class="admin-stack">
+    <form method="post" action="/admin/media/{{$m.ID}}" class="rounded border border-line bg-panel p-4 admin-stack">
       <input type="hidden" name="_csrf" value="{{csrf}}">
       <div>
         <label for="alt" class="block font-medium mb-1">{{t "media.field.alt"}}</label>

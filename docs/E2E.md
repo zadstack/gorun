@@ -50,7 +50,7 @@ five projects:
 
 | Project | Specs | Why |
 |---|---|---|
-| `setup` | `global.setup.ts` | Creates the first admin through `/admin/setup` (possible once per data dir), signs in through the login form, saves `.auth/admin.json`. |
+| `setup` | `global.setup.ts` | Creates the first admin through `/admin/setup` (possible once per data dir), signs in through the login form, saves a run-specific `.auth/admin-<port>.json`. |
 | `chromium` | CMS/API/MCP/commerce/media/migration regressions, offline admin, builder, site starters, guided profiles and readiness | The journeys, signed in as that admin. |
 | `catalog` | `catalog-themes` | Activates each catalog theme in turn (design QA), then restores the default theme. |
 | `theme` | `public-theme` | Activates the Business theme, which changes every public page. |
@@ -158,6 +158,21 @@ macOS and Windows unless `E2E_VISUAL=1` is set. To create or update a baseline:
    machine `npx playwright test visual-regression.spec.ts --update-snapshots` does the same.
 
 Keep the page deterministic: no dates, counters or user data in what is captured.
+
+## Admin layout checks
+
+`e2e/tests/layout/` contains admin layout tests. The route catalog and geometry
+helpers are in `e2e/lib/layout/`. Every catalog entry runs on a phone, tablet
+and desktop (320, 820, and 1440 CSS pixels). The audit checks document and
+workspace overflow, plus pointer access to rendered links, buttons and form
+controls in the page and shell. It also inspects native disclosures in their
+open state. A failing step attaches its route, viewport, request ID and
+unreachable controls alongside the Playwright trace. Record-specific tests
+create their own fixtures. Add new admin pages to the catalog and exercise
+new dialogs or feature states in the corresponding feature spec.
+
+Run with `npx playwright test tests/layout tests/diagnostics --project=chromium`
+from `e2e/`. `tests/diagnostics` verifies browser error reporting separately.
 
 ## Guided site acceptance
 

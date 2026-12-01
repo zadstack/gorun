@@ -136,3 +136,14 @@ Full runbook (smoke + rollback drill): [UPGRADE.md](UPGRADE.md). Summaries:
   reason to boot the snapshot with live integrations enabled.
 - Stop preview with Ctrl+C. After a forced termination, check the OS temp folder
   for an inactive `gorun-backup-preview-*` directory. See [safe recovery](BACKUPS.md).
+
+## Admin browser errors
+
+Open **Operations → Errors** and filter the category to `browser` for
+the count and most recent occurrence of browser failures. For the page
+details, search the server logs for `admin: browser error`. These entries
+include the route pattern, error kind, bundled asset and position when available,
+and the request ID. Use `page_request_id` to find the server log for the page load.
+Reports capture uncaught script errors, unhandled promises, failed bundled
+script or stylesheet loads, and failed HTMX operations. They omit messages,
+stacks, request bodies, form values and URL query strings.

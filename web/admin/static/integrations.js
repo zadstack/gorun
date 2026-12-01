@@ -70,28 +70,44 @@
   var hub = document.querySelector('[data-integrations-live]');
   if (!hub || !window.fetch || !window.AbortController) return;
   var message = hub.querySelector('[data-live-message]');
-  var timer, controller, failures = 0, requests = 0, stopped = false;
+  var refreshButton = hub.querySelector('[data-refresh-integration-status]');
+  var timer, controller, actionBusy = false, failures = 0, requests = 0, stopped = false;
   var MAX_REQUESTS = 90, MAX_FAILURES = 5, POLL_MS = 2000;
   function pending() { return !!hub.querySelector('[data-refresh-pending="true"]'); }
   function available() { return !document.hidden && navigator.onLine !== false && hub.isConnected; }
-  function say(key) {
+  function notify(text) {
     if (!message) return;
-    message.hidden = !key;
-    message.textContent = key ? message.dataset[key] : '';
+    message.hidden = !text;
+    message.textContent = text;
+  }
+  function say(key) {
+    notify(key && message ? message.dataset[key] : '');
   }
   function schedule(delay) {
     window.clearTimeout(timer);
-    if (!stopped && available() && pending()) timer = window.setTimeout(poll, delay);
+    if (!stopped && !actionBusy && available() && pending()) timer = window.setTimeout(poll, delay);
   }
-  function patch(next) {
+  function snapshot(html) {
+    var parsed = new DOMParser().parseFromString(html, 'text/html');
+    var next = parsed.querySelector('[data-integrations-live]');
+    if (!next) throw new Error('Invalid snapshot');
+    return { hub: next, flash: parsed.querySelector('#admin-page .admin-flash') };
+  }
+  function patch(next, mailTest) {
     // Reflect failures without replacing any unfinished configuration fields.
     hub.querySelectorAll('[data-section-fieldset]').forEach(function (fieldset) {
       var fresh = next.querySelector('[data-section-fieldset="' + fieldset.dataset.sectionFieldset + '"]');
       fieldset.disabled = !fresh || fresh.disabled;
     });
     hub.querySelectorAll('[data-live-region]').forEach(function (current) {
+      if (current.dataset.liveRegion === 'mail-test' && !mailTest) return;
       var fresh = next.querySelector('[data-live-region="' + current.dataset.liveRegion + '"]');
       if (!fresh) { current.remove(); return; }
+      if (current.matches('.integration-live-status, [data-live-region^="storage-check-"]')) {
+        if (current.innerHTML !== fresh.innerHTML) current.replaceChildren(...fresh.childNodes);
+        if (fresh.hasAttribute('data-refresh-pending')) current.dataset.refreshPending = fresh.dataset.refreshPending;
+        return;
+      }
       // Keep filter choices, unfinished identity forms and keyboard position.
       var active = document.activeElement, activeKey = '';
       var sameRevision = current.dataset.configRevision === fresh.dataset.configRevision;
@@ -134,8 +150,14 @@
     });
     initTables();
   }
-  async function poll() {
-    if (!available() || !pending() || stopped || controller) return;
+  async function poll(manual) {
+    if (!available() || actionBusy || controller || (!manual && (!pending() || stopped))) return;
+    if (manual) {
+      requests = 0;
+      failures = 0;
+      stopped = false;
+      refreshButton.disabled = true;
+    }
     if (requests >= MAX_REQUESTS) { stopped = true; say('failed'); return; }
     requests++;
     controller = new AbortController();
@@ -146,22 +168,69 @@
         credentials: 'same-origin', cache: 'no-store', signal: controller.signal
       });
       if (!response.ok || response.redirected) throw new Error('Snapshot unavailable');
-      var next = new DOMParser().parseFromString(await response.text(), 'text/html').querySelector('[data-integrations-live]');
-      if (!next) throw new Error('Invalid snapshot');
-      if (available()) patch(next);
+      var next = snapshot(await response.text());
+      if (available()) patch(next.hub);
       failures = 0;
-      say('');
+      if (manual) say('updated');
     } catch (error) {
       if (available()) {
         failures++;
+        if (manual) say('failed');
         if (failures >= MAX_FAILURES) { stopped = true; say('failed'); }
       }
     } finally {
       window.clearTimeout(timeout);
       controller = null;
+      if (manual) refreshButton.disabled = false;
       schedule(Math.min(15000, POLL_MS * Math.pow(2, failures)));
     }
   }
+  if (refreshButton) {
+    refreshButton.hidden = false;
+    refreshButton.addEventListener('click', function () { poll(true); });
+  }
+  hub.addEventListener('submit', async function (event) {
+    var form = event.target;
+    if (event.defaultPrevented || !form.matches('form[data-integration-check]')) return;
+    event.preventDefault();
+    if (actionBusy) return;
+    actionBusy = true;
+    window.clearTimeout(timer);
+    if (controller) controller.abort();
+    if (refreshButton) refreshButton.disabled = true;
+    var button = event.submitter;
+    var restoreFocus = button && document.activeElement === button;
+    if (button) button.disabled = true;
+    form.setAttribute('aria-busy', 'true');
+    say('working');
+    try {
+      var response = await fetch(form.action, {
+        method: 'POST', credentials: 'same-origin', cache: 'no-store',
+        body: new URLSearchParams(new FormData(form))
+      });
+      if (response.status >= 500) throw new Error('Check result unavailable');
+      var next = snapshot(await response.text());
+      var mailTest = new URL(form.action).pathname.endsWith('/mail/test');
+      patch(next.hub, mailTest);
+      if (restoreFocus && !button.isConnected && document.activeElement === document.body) {
+        hub.querySelector('[data-live-region="mail-test"] form button')?.focus({ preventScroll: true });
+      }
+      requests = 0;
+      failures = 0;
+      stopped = false;
+      if (next.flash) notify(next.flash.textContent.trim());
+      else if (!response.ok && !mailTest) say('actionFailed');
+      else say('');
+    } catch (error) {
+      say('actionFailed');
+    } finally {
+      form.removeAttribute('aria-busy');
+      if (button) button.disabled = false;
+      if (refreshButton) refreshButton.disabled = false;
+      actionBusy = false;
+      schedule(POLL_MS);
+    }
+  });
   function pauseOrResume() {
     window.clearTimeout(timer);
     if (!available()) {

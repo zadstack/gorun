@@ -13,19 +13,17 @@ type websiteOverviewGroup struct {
 }
 
 func (h *handlers) websiteOverview(w http.ResponseWriter, r *http.Request) {
-	groups := []websiteOverviewGroup{{Key: "pages"}, {Key: "design"}, {Key: "search"}}
+	groups := []websiteOverviewGroup{{Key: "pages"}, {Key: "search"}}
 	for _, item := range h.d.Admin.Nav(r.Context()) {
 		index := -1
 		switch {
 		case item.ID == "menus" || item.ID == "content.type.page" || item.ID == "appearance.overview":
 			index = 0
 		case strings.HasPrefix(item.ID, "seo") || strings.HasPrefix(item.ID, "redirect") || strings.Contains(item.Href, "/settings/seo"):
-			index = 2
-		case item.Group == "appearance":
 			index = 1
 		}
 		if strings.Contains(item.Href, "/readiness") {
-			index = 2
+			index = 1
 		}
 		if index >= 0 {
 			groups[index].Links = append(groups[index].Links, item)

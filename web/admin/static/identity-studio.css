@@ -1,8 +1,22 @@
-.identity-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);gap:1.25rem;align-items:start}
-.identity-fields{min-width:0}
+.identity-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(320px,.9fr);gap:var(--admin-panel-gap);align-items:start}
+.identity-fields{display:grid;min-width:0;gap:var(--admin-panel-gap)}
+.identity-panel{
+  min-width:0;
+  padding:var(--admin-panel-padding);
+  border:1px solid var(--admin-panel-border);
+  border-radius:var(--radius);
+  background:var(--panel);
+}
+.identity-field-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));
+  gap:var(--admin-panel-gap);
+}
+.identity-field-grid-three{grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr))}
+.identity-field-grid>div{min-width:0}
 .identity-fields fieldset[disabled]{opacity:.55}
-.identity-preview{position:sticky;top:1rem;min-width:0;border:1px solid var(--line);border-radius:7px;padding:1rem;background:var(--panel)}
-.identity-preview-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin-block-end:.6rem}
+.identity-preview{position:sticky;top:1rem;min-width:0;border:1px solid var(--admin-panel-border);border-radius:var(--radius);padding:var(--admin-panel-padding);background:var(--panel)}
+.identity-preview-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:var(--space-1) var(--space-2);margin-block-end:var(--admin-panel-gap)}
 .identity-toggle{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .identity-toggle button{min-height:36px;padding:.25rem .7rem;background:var(--panel);color:var(--ink);font-size:.8rem}
 .identity-toggle button[aria-pressed=true]{background:var(--primary);color:#fff}
@@ -14,16 +28,13 @@
 .identity-draft{border-color:var(--primary)}
 .identity-primary{background:var(--primary);color:#fff;border:1px solid var(--primary);min-height:44px}
 .identity-primary:hover{background:var(--primary-hover)}
-.identity-actions{padding-block:.5rem}
+.identity-actions{padding-block:var(--space-1)}
 .identity-swatch{display:inline-block;width:20px;height:20px;border:1px solid var(--line);border-radius:4px}
 .identity-revisions{list-style:none;padding:0;margin:0}
 [data-identity-contrast].identity-contrast-fail,[data-identity-contrast] [data-pass=false]{color:var(--red)}
 .identity-studio [data-design-error]:focus{outline:2px solid var(--red);outline-offset:3px}
-@media(max-width:900px){.identity-layout{grid-template-columns:1fr}.identity-preview{position:static}.identity-frame{height:60vh}}
+@media(max-width:900px){.identity-layout{grid-template-columns:minmax(0,1fr)}.identity-preview{position:static}.identity-frame{height:60vh}.identity-toggle button{min-height:var(--control-h-touch)}}
 @media(forced-colors:active){.identity-toggle button[aria-pressed=true]{border:2px solid Highlight}}
-
-/* Keep the final history action reachable above the mobile floating launcher. */
-@media(max-width:767px){.identity-history{padding-block-end:calc(5rem + env(safe-area-inset-bottom,0px))}}
 
 /* Variables panel: both schemes side by side, the selected one marked. */
 .identity-variables-table th[data-var-scheme]{white-space:nowrap}
@@ -35,3 +46,4 @@
 .identity-level[data-level=aa_large]{border-color:var(--amber,#b26b00);color:var(--amber-text,#7a4b00)}
 .identity-level[data-level=fail]{border-color:var(--red);color:var(--red)}
 .identity-roles dt{min-width:9ch}
+.identity-roles dd{min-inline-size:0;overflow-wrap:anywhere}

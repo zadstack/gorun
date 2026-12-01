@@ -1,3 +1,4 @@
+import { adminStorageState } from '../lib/test-paths.ts';
 // Shell clean-up (roadmap phase 4): one owner per destination, the rail holds
 // agents only, row actions behind one menu and danger zones at the bottom.
 import { test, expect, type Page } from '@playwright/test';
@@ -110,7 +111,7 @@ test('API key row actions open as a keyboard menu and keep the rotate field', as
   await page.screenshot({ path: testInfo.outputPath('row-menu-ar-mobile.png') });
 
   // Without JavaScript the actions render inline as ordinary forms.
-  const context = await browser.newContext({ javaScriptEnabled: false, storageState: '.auth/admin.json' });
+  const context = await browser.newContext({ javaScriptEnabled: false, storageState: adminStorageState() });
   const plain = await context.newPage();
   await plain.goto(new URL('/admin/agents/keys', page.url()).href);
   const plainRow = plain.locator('tr[data-key]').first();

@@ -2,7 +2,7 @@
 {{define "content"}}
 <h1 class="text-[22px] font-bold">{{t "menus.title"}}</h1>
 <p class="text-muted-foreground mb-4">{{t "menus.intro"}}</p>
-<div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+<div class="admin-split">
   <div class="rounded border border-line bg-panel overflow-x-auto">
     {{if .Menus}}
     <table class="w-full text-start">
@@ -29,7 +29,7 @@
     <p class="admin-empty">{{t "menus.empty"}}</p>
     {{end}}
   </div>
-  <form method="post" action="/admin/menus" class="rounded border border-line bg-panel p-4 space-y-4 self-start" novalidate>
+  <form method="post" action="/admin/menus" class="rounded border border-line bg-panel p-4 admin-stack self-start" novalidate>
     <h2 class="text-base font-bold">{{t "menus.create.title"}}</h2>
     <input type="hidden" name="_csrf" value="{{csrf}}">
     <div>

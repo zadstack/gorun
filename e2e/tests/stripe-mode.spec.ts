@@ -1,11 +1,9 @@
 // Stripe test/live mode in Store settings: the current-mode badge, the three
 // separate states per mode (configured / authenticated / webhook delivery),
 // the confirmation and server-side checks before live mode, and the
-// per-order mode chip. Runs after commerce.spec.ts (orders exist; it leaves
-// the store in test mode) and before subscription.spec.ts. This store boots
-// pinned to live (STRIPE_WEBHOOK_SECRET is in its environment); the spec
-// pins live again at its start and end through the database, because a
-// genuine switch to live needs a live key that Stripe accepts.
+// per-order mode chip. The spec pins live at its start and end through the
+// database because a genuine switch to live needs a key that Stripe accepts.
+import { randomUUID } from 'node:crypto';
 import { test, expect, type Page } from '@playwright/test';
 import { db, expectNoServerError, setLocale } from '../lib/helpers.ts';
 
@@ -140,33 +138,45 @@ test.describe.serial('Stripe mode', () => {
   });
 
   test('orders carry their own mode; the current mode never relabels them', async ({ page }) => {
-    // Orders from commerce.spec.ts were created while the store was live;
-    // one row without provenance stands in for a pre-migration order.
-    const before = db().prepare("SELECT id, stripe_mode FROM orders ORDER BY created_at DESC").all() as { id: string; stripe_mode: string }[];
-    expect(before.length).toBeGreaterThan(0);
-    // commerce.spec.ts checks out with a dummy key in the test slot (or the
-    // environment's sk_test_ key in the live slot): every Stripe order
-    // carries the mode that created it; manual requests keep ''.
-    const stamped = before.filter(o => o.stripe_mode === 'test' || o.stripe_mode === 'live');
-    expect(stamped.length).toBeGreaterThan(0);
-    const last = before[before.length - 1];
-    const historic = last.id !== stamped[0].id ? last : null;
-    if (historic) db().prepare("UPDATE orders SET stripe_mode = '' WHERE id = ?").run(historic.id);
-    // One order is flipped to the other mode in the database to show the
-    // chip reads the row, never the store's current (test) mode.
-    const other = stamped[0].stripe_mode === 'test' ? 'live' : 'test';
-    db().prepare('UPDATE orders SET stripe_mode = ? WHERE id = ?').run(other, stamped[0].id);
+    const database = db();
+    const fixtureID = randomUUID();
+    const email = `stripe-mode-${fixtureID}@example.test`;
+    const created = new Date().toISOString();
+    const fixtures = (['live', 'test', ''] as const).map((mode, index) => ({
+      id: `${fixtureID}-${index}`,
+      number: `MODE-${fixtureID}-${index}`,
+      mode,
+    }));
+    try {
+      database.prepare('INSERT INTO customers (id, created_at) VALUES (?, ?)').run(fixtureID, created);
+      const insert = database.prepare(`
+        INSERT INTO orders (id, number, customer_id, email, status, currency, total_minor,
+                            product_id, created_at, updated_at, stripe_mode)
+        VALUES (?, ?, ?, ?, 'pending', 'AED', 1234, 'e2e-mode-product', ?, ?, ?)
+      `);
+      for (const order of fixtures) {
+        insert.run(order.id, order.number, fixtureID, email, created, created, order.mode);
+      }
 
-    await page.goto('/admin/commerce/orders');
-    for (const locale of ['en', 'ar'] as const) {
-      await setLocale(page, locale);
-      await expect(page.locator(`[data-order-mode="${other}"]`).first()).toBeVisible();
-      if (historic) await expect(page.locator('[data-order-mode=""]').first()).toBeVisible();
-      await shoot(page, `stripe-mode-orders-${locale}`);
+      for (const [locale, activeMode] of [['en', 'test'], ['ar', 'live']] as const) {
+        database.prepare("UPDATE settings SET value_json = ? WHERE key = 'commerce.stripe_mode'")
+          .run(JSON.stringify(activeMode));
+        await page.goto(`/admin/commerce/orders?q=${encodeURIComponent(email)}`);
+        await setLocale(page, locale);
+        for (const order of fixtures) {
+          const row = page.getByRole('row').filter({ has: page.locator(`a[href="/admin/commerce/orders/${order.id}"]`) });
+          await expect(row.locator(`[data-order-mode="${order.mode}"]`)).toBeVisible();
+        }
+        await shoot(page, `stripe-mode-orders-${locale}`);
+      }
+
+      const testOrder = fixtures.find(order => order.mode === 'test')!;
+      await page.goto(`/admin/commerce/orders/${testOrder.id}`);
+      await expect(page.locator('[data-order-mode="test"]')).toBeVisible();
+    } finally {
+      database.prepare('DELETE FROM orders WHERE customer_id = ?').run(fixtureID);
+      database.prepare('DELETE FROM customers WHERE id = ?').run(fixtureID);
+      database.close();
     }
-    await page.goto(`/admin/commerce/orders/${stamped[0].id}`);
-    await expect(page.locator(`[data-order-mode="${other}"]`)).toBeVisible();
-    db().prepare('UPDATE orders SET stripe_mode = ? WHERE id = ?').run(stamped[0].stripe_mode, stamped[0].id);
-    if (historic) db().prepare('UPDATE orders SET stripe_mode = ? WHERE id = ?').run(historic.stripe_mode, historic.id);
   });
 });

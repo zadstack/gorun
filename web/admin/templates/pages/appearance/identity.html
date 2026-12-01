@@ -7,7 +7,7 @@
 <script defer src="{{asset "identity-studio.js"}}"></script>
 <div class="site-design-body site-design-identity identity-studio" data-identity-studio data-preview-url="{{.PreviewURL}}">
 <h2 class="site-design-page-title">{{t "theme.identity.title"}}</h2>
-<p class="text-muted-foreground mt-2 mb-4">{{t "theme.identity.intro"}}</p>
+<p class="text-muted-foreground mb-2">{{t "theme.identity.intro"}}</p>
 {{with .Notice}}<p role="status" class="border border-green p-3 my-4">{{t (printf "theme.identity.notice_%s" .)}}</p>{{end}}
 {{with .Error}}<p role="alert" data-design-error tabindex="-1" class="border border-red text-red p-3 mb-4">{{.}}</p>{{end}}
 {{if not .Supports}}<p class="identity-note border border-line p-3 mb-4" data-identity-unsupported>{{t "theme.identity.unsupported" .Theme.Name}}</p>{{else if not .CanDesign}}<p class="identity-note border border-line p-3 mb-4" data-identity-no-themes-manage>{{t "theme.identity.needs_themes_manage"}}</p>{{end}}
@@ -15,40 +15,40 @@
 {{with .Rebased}}<p class="identity-note border border-line p-3 mb-4" role="note" data-identity-rebased>{{t "theme.identity.draft_rebased" .}}</p>{{end}}
 <form data-identity-form method="post" action="/admin/appearance/identity" class="identity-layout" novalidate>
 <input type="hidden" name="_csrf" value="{{csrf}}"><input type="hidden" name="theme" value="{{.Theme.Slug}}">
-<div class="identity-fields space-y-6">
-<fieldset class="border border-line p-4"><legend class="px-2">{{t "theme.identity.name"}}</legend>
+<div class="identity-fields">
+<fieldset class="identity-panel"><legend class="px-2">{{t "theme.identity.name"}}</legend>
 <label class="block">{{t "theme.identity.name"}}<input name="site.title" required maxlength="200" value="{{.Title}}" dir="auto" class="block w-full border border-line bg-panel p-2 mt-1 rounded" {{if index .Errors "site.title"}}aria-invalid="true"{{end}}></label>
 {{template "partials/field_errors" (index .Errors "site.title")}}
-<label class="block mt-3">{{t "theme.identity.tagline"}}<input name="site.tagline" maxlength="500" value="{{.Tagline}}" dir="auto" class="block w-full border border-line bg-panel p-2 mt-1 rounded"></label>
+<label class="block mt-2">{{t "theme.identity.tagline"}}<input name="site.tagline" maxlength="500" value="{{.Tagline}}" dir="auto" class="block w-full border border-line bg-panel p-2 mt-1 rounded"></label>
 {{template "partials/field_errors" (index .Errors "site.tagline")}}
 </fieldset>
-{{if .CTA}}<fieldset class="border border-line p-4"><legend class="px-2">{{t "theme.identity.links"}}</legend>{{range .CTA}}<div class="mt-3">{{template "fields/field" .}}</div>{{end}}</fieldset>{{end}}
-<fieldset class="border border-line p-4"><legend class="px-2">{{t "theme.identity.logos"}}</legend>
-<div class="grid gap-4 sm:grid-cols-2">{{range .Logos}}<div data-identity-logo="{{.Key}}"><span class="block font-medium mb-1">{{.Label}}</span>{{template "media_picker_slot" .}}<p class="mt-1 text-xs text-muted-foreground">{{.Help}}</p>{{template "partials/field_errors" .Error}}</div>{{end}}</div>
+{{if .CTA}}<fieldset class="identity-panel"><legend class="px-2">{{t "theme.identity.links"}}</legend><div class="identity-field-grid">{{range .CTA}}<div>{{template "fields/field" .}}</div>{{end}}</div></fieldset>{{end}}
+<fieldset class="identity-panel"><legend class="px-2">{{t "theme.identity.logos"}}</legend>
+<div class="identity-field-grid">{{range .Logos}}<div data-identity-logo="{{.Key}}"><span class="block font-medium mb-1">{{.Label}}</span>{{template "media_picker_slot" .}}<p class="mt-1 text-xs text-muted-foreground">{{.Help}}</p>{{template "partials/field_errors" .Error}}</div>{{end}}</div>
 </fieldset>
-<fieldset class="border border-line p-4" {{if not .CanDesign}}disabled{{end}}><legend class="px-2">{{t "theme.identity.colors"}}</legend>
-<div class="grid gap-4 sm:grid-cols-3">{{range .Fields}}{{if or (eq .Key "identity_accent") (eq .Key "identity_background") (eq .Key "identity_text")}}<div data-identity-color="{{.Key}}">{{template "fields/field" .}}</div>{{end}}{{end}}</div>
+<fieldset class="identity-panel" {{if not .CanDesign}}disabled{{end}}><legend class="px-2">{{t "theme.identity.colors"}}</legend>
+<div class="identity-field-grid identity-field-grid-three">{{range .Fields}}{{if or (eq .Key "identity_accent") (eq .Key "identity_background") (eq .Key "identity_text")}}<div data-identity-color="{{.Key}}">{{template "fields/field" .}}</div>{{end}}{{end}}</div>
 <p class="mt-3 text-sm" data-identity-contrast aria-live="polite" data-text="{{.Contrast.Text}}" data-back="{{.Contrast.Back}}" data-pass-text="{{t "theme.identity.contrast_pass"}}" data-fail-text="{{t "theme.identity.contrast_fail"}}">{{t "theme.identity.contrast"}}: <strong data-contrast-ratio>{{if .Contrast.Shown}}{{.Contrast.Ratio}}:1{{end}}</strong> <span data-contrast-verdict>{{if not .Contrast.Shown}}{{t "theme.identity.contrast_none"}}{{else if .Contrast.Pass}}{{t "theme.identity.contrast_pass"}}{{else}}{{t "theme.identity.contrast_fail"}}{{end}}</span></p>
 {{with .Contrast.OnAccent}}<p class="text-sm text-muted-foreground" data-identity-on-accent>{{t "theme.identity.on_accent"}}: <code>{{.}}</code></p>{{end}}
 </fieldset>
-<fieldset class="border border-line p-4 identity-variables" data-identity-variables data-active="{{.Variables.Active}}" data-light-bg="{{.Variables.Light.Background}}" data-light-text="{{.Variables.Light.Text}}" data-dark-bg="{{.Variables.Dark.Background}}" data-dark-text="{{.Variables.Dark.Text}}" data-dark-muted="{{.Variables.Dark.Muted}}" data-from-theme="{{t "theme.identity.variables_from_theme"}}" data-level-aa="{{t "theme.overview.level_aa"}}" data-level-aa-large="{{t "theme.overview.level_aa_large"}}" data-level-fail="{{t "theme.overview.level_fail"}}"><legend class="px-2">{{t "theme.identity.variables"}}</legend>
+<fieldset class="identity-panel identity-variables" data-identity-variables data-active="{{.Variables.Active}}" data-light-bg="{{.Variables.Light.Background}}" data-light-text="{{.Variables.Light.Text}}" data-dark-bg="{{.Variables.Dark.Background}}" data-dark-text="{{.Variables.Dark.Text}}" data-dark-muted="{{.Variables.Dark.Muted}}" data-from-theme="{{t "theme.identity.variables_from_theme"}}" data-level-aa="{{t "theme.overview.level_aa"}}" data-level-aa-large="{{t "theme.overview.level_aa_large"}}" data-level-fail="{{t "theme.overview.level_fail"}}"><legend class="px-2">{{t "theme.identity.variables"}}</legend>
 <p class="text-sm text-muted-foreground mb-3">{{t "theme.identity.variables_help"}}</p>
-<div class="ov-table-scroll"><table class="w-full text-[13px] identity-variables-table">
+<div class="data-table-wrap" tabindex="0" role="region" aria-label="{{t "theme.identity.variables"}}"><table class="w-full text-[13px] identity-variables-table">
 <thead class="text-muted-foreground text-[12px]"><tr class="border-b border-line"><th class="text-start font-normal px-3 py-2">{{t "theme.overview.pair"}}</th><th class="text-start font-normal px-3 py-2" data-var-scheme="light">{{t "theme.identity.scheme_light"}} <span class="identity-active-mark" data-var-active-mark>{{t "theme.identity.scheme_active"}}</span></th><th class="text-start font-normal px-3 py-2" data-var-scheme="dark">{{t "theme.identity.scheme_dark"}} <span class="identity-active-mark" data-var-active-mark>{{t "theme.identity.scheme_active"}}</span></th></tr></thead>
 <tbody>
 {{range .Variables.Pairs}}<tr class="border-b border-line last:border-0" data-var-pair="{{.Key}}"><th scope="row" class="text-start font-normal px-3 py-2 align-top">{{t (printf "theme.overview.pair_%s" .Key)}}</th>{{template "identity_variables_cell" (dict "Scheme" "light" "Key" .Key "Row" .Light)}}{{template "identity_variables_cell" (dict "Scheme" "dark" "Key" .Key "Row" .Dark)}}</tr>{{end}}
 </tbody></table></div>
 <dl class="identity-roles mt-3 text-[12px]" dir="ltr">{{range .Variables.Roles}}<div class="flex flex-wrap gap-x-2"><dt class="font-mono">{{.Token}}</dt><dd class="font-mono text-muted-foreground">{{if .Roles}}{{.Roles}}{{else}}·{{end}}</dd></div>{{end}}</dl>
 </fieldset>
-<fieldset class="border border-line p-4" {{if not .CanDesign}}disabled{{end}}><legend class="px-2">{{t "theme.identity.fonts"}}</legend>
-<div class="grid gap-4 sm:grid-cols-3">{{range .Fields}}{{if or (eq .Key "identity_heading_font") (eq .Key "identity_body_font") (eq .Key "identity_latin_font")}}<div>{{template "fields/field" .}}</div>{{end}}{{end}}</div>
+<fieldset class="identity-panel" {{if not .CanDesign}}disabled{{end}}><legend class="px-2">{{t "theme.identity.fonts"}}</legend>
+<div class="identity-field-grid identity-field-grid-three">{{range .Fields}}{{if or (eq .Key "identity_heading_font") (eq .Key "identity_body_font") (eq .Key "identity_latin_font")}}<div>{{template "fields/field" .}}</div>{{end}}{{end}}</div>
 </fieldset>
-<fieldset class="border border-line p-4" {{if not .CanDesign}}disabled{{end}}><legend class="px-2">{{t "theme.identity.shape"}}</legend>
-<div class="grid gap-4 sm:grid-cols-3">{{range .Fields}}{{if or (eq .Key "identity_scheme") (eq .Key "identity_radius") (eq .Key "identity_spacing")}}<div>{{template "fields/field" .}}</div>{{end}}{{end}}</div>
+<fieldset class="identity-panel" {{if not .CanDesign}}disabled{{end}}><legend class="px-2">{{t "theme.identity.shape"}}</legend>
+<div class="identity-field-grid identity-field-grid-three">{{range .Fields}}{{if or (eq .Key "identity_scheme") (eq .Key "identity_radius") (eq .Key "identity_spacing")}}<div>{{template "fields/field" .}}</div>{{end}}{{end}}</div>
 </fieldset>
-<details class="border border-line p-4 rounded" {{if index .Errors "custom_css"}}open{{end}}><summary class="font-medium">{{t "theme.identity.custom"}}</summary>
+<details class="identity-panel" {{if index .Errors "custom_css"}}open{{end}}><summary class="font-medium">{{t "theme.identity.custom"}}</summary>
 <fieldset class="mt-3 border-0 p-0" {{if not .CanDesign}}disabled{{end}}>{{range .Fields}}{{if eq .Key "custom_css"}}{{template "fields/field" .}}{{end}}{{end}}</fieldset></details>
-<div class="identity-actions flex flex-wrap gap-3 items-center">
+<div class="identity-actions flex flex-wrap gap-2 items-center">
 <button type="submit" name="action" value="apply" class="identity-primary px-4 py-2 rounded">{{t "theme.identity.apply"}}</button>
 <button type="submit" name="action" value="draft" class="border border-line bg-panel px-4 py-2 rounded">{{t "theme.identity.save_draft"}}</button>
 {{if .Draft}}<button type="submit" name="action" value="discard" class="border border-line bg-panel px-4 py-2 rounded text-red">{{t "theme.identity.discard"}}</button>{{end}}
@@ -67,8 +67,8 @@
 <div class="identity-frame" data-identity-frame-wrap><iframe data-identity-preview-frame src="{{.PreviewURL}}?view=home&amp;locale={{.Locale}}" title="{{t "theme.identity.preview"}}" sandbox="allow-same-origin"></iframe></div>
 </aside>
 </form>
-{{if .CanImport}}<form method="post" action="/admin/appearance/identity" class="identity-import border border-line p-4 rounded mt-6"><input type="hidden" name="_csrf" value="{{csrf}}"><h3 class="font-medium">{{t "theme.identity.import"}}</h3><p class="text-sm text-muted-foreground my-2">{{t "theme.identity.import_help"}}</p><button type="submit" name="action" value="import" class="border border-line bg-panel px-4 py-2 rounded">{{t "theme.identity.import"}}</button></form>{{end}}
-<section class="identity-history mt-8" aria-labelledby="identity-history-title">
+{{if .CanImport}}<form method="post" action="/admin/appearance/identity" class="identity-import identity-panel mt-2"><input type="hidden" name="_csrf" value="{{csrf}}"><h3 class="font-medium">{{t "theme.identity.import"}}</h3><p class="text-sm text-muted-foreground my-2">{{t "theme.identity.import_help"}}</p><button type="submit" name="action" value="import" class="border border-line bg-panel px-4 py-2 rounded">{{t "theme.identity.import"}}</button></form>{{end}}
+<section class="identity-history mt-2" aria-labelledby="identity-history-title">
 <h3 id="identity-history-title" class="font-medium">{{t "theme.identity.history"}}</h3>
 <p class="text-sm text-muted-foreground my-2">{{t "theme.identity.history_help" .HistoryKeep}}</p>
 {{if not .HistoryValid}}<p class="border border-line p-3 text-sm" role="note">{{t "theme.identity.history_invalid"}}</p>{{end}}

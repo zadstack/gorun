@@ -366,12 +366,19 @@ type integrationsPage struct {
 	S3Profiles         []connectionView
 	ConnectionVersions map[string]string
 	Connections        []connectionView
+	StorageChecks      map[string]string
 	General            *generalPage
 }
 
 func (p integrationsPage) CloudflareLamp() string {
-	if !p.Cloudflare.Configured || !p.SectionAvailable("cloudflare") {
-		return "not_checked"
+	if !p.SectionAvailable("cloudflare") {
+		return "unavailable"
+	}
+	if !p.Cloudflare.Configured {
+		return "not_configured"
+	}
+	if p.Cloudflare.ScopesMeta.Status == "waiting" || p.Cloudflare.ScopesMeta.Status == "running" {
+		return "pending"
 	}
 	if p.Cloudflare.ScopesMeta.Status == "failed" {
 		return "failed"
@@ -386,7 +393,118 @@ func (p integrationsPage) CloudflareLamp() string {
 	if allPassed {
 		return "passed"
 	}
-	return "not_checked"
+	return "configured"
+}
+
+func (p integrationsPage) MailLamp() string {
+	if !p.SectionAvailable("mail") {
+		return "unavailable"
+	}
+	if !p.Mail.Configured {
+		return "not_configured"
+	}
+	if p.Mail.Operation != nil {
+		switch p.Mail.Operation.Status {
+		case "passed", "failed":
+			return p.Mail.Operation.Status
+		}
+	}
+	return "configured"
+}
+
+func (p integrationsPage) StorageLamp() string {
+	if !p.SectionAvailable("storage") {
+		return "unavailable"
+	}
+	configured, passed := 0, 0
+	pending, failed := false, false
+	for _, binding := range p.Storage {
+		if binding.Configured {
+			configured++
+		}
+		switch p.StorageChecks[binding.Purpose] {
+		case "failed":
+			failed = true
+		case "pending":
+			pending = true
+		case "passed":
+			passed++
+		}
+	}
+	switch {
+	case pending:
+		return "pending"
+	case failed:
+		return "failed"
+	case len(p.Storage) > 0 && passed == len(p.Storage):
+		return "passed"
+	case configured > 0:
+		return "configured"
+	default:
+		return "not_configured"
+	}
+}
+
+func (p integrationsPage) ConnectionsLamp() string {
+	if !p.SectionAvailable("storage") {
+		return "unavailable"
+	}
+	if len(p.Connections) == 0 {
+		return "not_configured"
+	}
+	allPassed := true
+	for _, connection := range p.Connections {
+		if connection.TestStatus == "fail" {
+			return "failed"
+		}
+		allPassed = allPassed && connection.TestStatus == "pass"
+	}
+	if allPassed {
+		return "passed"
+	}
+	return "configured"
+}
+
+func (b storageBinding) integrationProbeTarget() (kind, key string) {
+	if !b.Configured {
+		return "", ""
+	}
+	if b.Purpose == "media" {
+		return kindOperationStorage, "media"
+	}
+	if b.Purpose == "backup" && b.ConnectionID != "" {
+		return kindOperationS3, b.ConnectionID
+	}
+	return "", ""
+}
+
+func (h *handlers) integrationStorageChecks(ctx context.Context, bindings []storageBinding) map[string]string {
+	checks := make(map[string]string, len(bindings))
+	for _, binding := range bindings {
+		state := "not_configured"
+		if binding.Configured {
+			state = "configured"
+		}
+		if kind, key := binding.integrationProbeTarget(); kind != "" {
+			observation, err := h.observe.Get(ctx, kind, key)
+			if err != nil {
+				state = "unavailable"
+			} else {
+				switch observation.Status {
+				case "waiting", "running":
+					state = "pending"
+				case "fresh":
+					if observation.Saved != nil && observation.Saved.RevisionMatch != nil && *observation.Saved.RevisionMatch {
+						state = "passed"
+					}
+				case "failed":
+					state = "failed"
+				}
+			}
+		}
+		checks[binding.Purpose] = state
+	}
+	return checks
 }
 
 func (h *handlers) renderIntegrations(w http.ResponseWriter, r *http.Request, status int, fields, form map[string]string, extra func(*integrationsPage)) {
@@ -406,7 +524,7 @@ func (h *handlers) renderIntegrations(w http.ResponseWriter, r *http.Request, st
 		report.addIssue("mail")
 		h.d.Log.Error("admin: integrations section unavailable", "section", "mail", "err", err, "request_id", httpx.RequestIDFromContext(r.Context()))
 	}
-	page := integrationsPage{integrationsReport: report, Fields: fields, Form: form, CanTest: auth.Can(r.Context(), PermCapabilityTest), MailForm: mailFromSnapshot(snap), TLSModes: tlsModes, ConnectionVersions: map[string]string{}}
+	page := integrationsPage{integrationsReport: report, Fields: fields, Form: form, CanTest: auth.Can(r.Context(), PermCapabilityTest), MailForm: mailFromSnapshot(snap), TLSModes: tlsModes, ConnectionVersions: map[string]string{}, StorageChecks: h.integrationStorageChecks(r.Context(), report.Storage)}
 	profiles, err := h.listConnections(r.Context())
 	if err != nil {
 		page.addIssue("storage")
@@ -650,13 +768,9 @@ func (h *handlers) integrationsStorageProbe(w http.ResponseWriter, r *http.Reque
 	}
 	kind, key := "", ""
 	for _, b := range bindings {
-		if b.Purpose != purpose || !b.Configured {
-			continue
-		}
-		if purpose == "media" {
-			kind, key = kindOperationStorage, "media"
-		} else if b.ConnectionID != "" {
-			kind, key = kindOperationS3, b.ConnectionID
+		if b.Purpose == purpose {
+			kind, key = b.integrationProbeTarget()
+			break
 		}
 	}
 	if kind == "" {

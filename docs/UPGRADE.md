@@ -450,6 +450,14 @@ Related: [STORAGE.md](STORAGE.md) (backup schedule / retain-N),
 
 ---
 
+## 0.32 upgrade notes
+
+GoRun 0.32 uses the existing database schema and environment settings. Upgrade
+from 0.31.x using the binary or container procedure above. Open Website and
+Integrations from the admin sidebar after upgrading. Integration indicators show
+saved test results. Opening the page or refreshing its status reads those
+results without contacting a provider.
+
 ## 0.31 upgrade notes
 
 GoRun 0.31 uses the existing database schema and configuration. Upgrade from

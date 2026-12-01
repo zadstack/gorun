@@ -117,8 +117,8 @@ window.gpTypeBuilder = function (initial, errors) {
     <ol class="space-y-3">
       <template x-for="(f, i) in fields" :key="i">
         <li class="rounded border border-line bg-bg">
-          <div class="flex items-center gap-2 px-3 py-2">
-            <button type="button" @click="f.open = !f.open" :aria-expanded="f.open.toString()" class="flex-1 text-start inline-flex items-center gap-2 focus:outline-none focus:ring-[3px] focus:ring-blue-soft rounded">
+          <div class="flex flex-wrap items-center gap-2 px-3 py-2">
+            <button type="button" @click="f.open = !f.open" :aria-expanded="f.open.toString()" class="w-full min-w-0 text-start inline-flex flex-wrap items-center gap-2 break-all focus:outline-none focus:ring-[3px] focus:ring-blue-soft rounded sm:w-auto sm:flex-1">
               <span class="font-mono text-xs text-muted-foreground" x-text="i + 1"></span>
               <span class="font-medium" x-text="f.label.en || f.label.ar || f.key || '…'"></span>
               <span class="font-mono text-xs rounded-chip border border-line bg-panel-2 px-1.5" x-text="f.type"></span>

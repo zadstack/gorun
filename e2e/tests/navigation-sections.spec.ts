@@ -1,3 +1,4 @@
+import { adminStorageState } from '../lib/test-paths.ts';
 import { test, expect } from '@playwright/test';
 import { csrf, setLocale } from '../lib/helpers.ts';
 for (const locale of ['en', 'ar'] as const) {
@@ -5,22 +6,47 @@ for (const locale of ['en', 'ar'] as const) {
     await page.goto('/admin');
     await setLocale(page, locale);
     const sidebar = page.locator('#admin-sidebar');
-    expect(await sidebar.locator('[data-navigation-section]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-navigation-section')))).toEqual(['home', 'content', 'inbox', 'commerce', 'canvas', 'operations', 'settings']);
+    expect(await sidebar.locator('[data-navigation-section]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-navigation-section')))).toEqual(['home', 'content', 'site', 'inbox', 'commerce', 'canvas', 'operations', 'integrations', 'settings']);
     await page.goto('/admin/content/post/new');
     await expect(sidebar.locator('[data-navigation-section="content"] a')).toHaveAttribute('aria-current', 'true');
     await expect(page.locator('.admin-section-pages a[href="/admin/content/post"]')).toHaveAttribute('aria-current', 'page');
     await page.locator('[data-navigation-category="structure"]').click();
     await expect(page.locator('.admin-section-pages a[href="/admin/taxonomies"]')).toBeVisible();
+    await expect(page.locator('[data-navigation-category="site-pages"]')).toHaveCount(0);
+    const site = sidebar.locator('[data-navigation-section="site"] a');
+    await expect(site).toHaveAttribute('href', '/admin/site-design');
+    await site.click();
+    await expect(site).toHaveAttribute('aria-current', 'true');
     await page.locator('[data-navigation-category="site-pages"]').click();
     await expect(page).toHaveURL(/\/admin\/website$/);
-    await expect(page.locator('[data-website-group]')).toHaveCount(3);
-    await expect(page.locator('.admin-section-categories [data-navigation-category]')).toHaveCount(6);
+    await expect(page.locator('[data-website-group]')).toHaveCount(2);
+    await expect(page.locator('.admin-section-categories [data-navigation-category]')).toHaveCount(4);
     await expect(page.locator('.admin-section-categories a[aria-current]')).toHaveAttribute('data-navigation-category', 'site-pages');
     await expect(page.locator('.admin-section-pages a[href="/admin/menus"]')).toBeVisible();
     await page.locator('[data-navigation-category="site-search"]').click();
     await page.locator('.admin-section-pages a[href="/admin/settings/seo"]').click();
-    await expect(sidebar.locator('[data-navigation-section="content"] a')).toHaveAttribute('aria-current', 'true');
+    await expect(site).toHaveAttribute('aria-current', 'true');
+    await page.locator('[data-navigation-category="site-design"]').click();
+    const designLinks = page.locator('[data-navigation-context="site"] .admin-section-pages');
+    for (const path of ['identity/ai', 'identity/logo', 'themes', 'patterns', 'theme-settings', 'templates']) {
+      await expect(designLinks.locator(`a[href="/admin/appearance/${path}"]`)).toBeVisible();
+    }
+    await expect(designLinks.locator('a[href="/admin/content/post"]')).toHaveCount(0);
+    const integrations = sidebar.locator('[data-navigation-section="integrations"] a');
+    await integrations.click();
+    await expect(page).toHaveURL(/\/admin\/settings\/integrations$/);
+    await expect(integrations).toHaveAttribute('aria-current', 'true');
+    await expect(page.locator('section[aria-labelledby="integration-services"] > .settings-accordion > details')).toHaveCount(3);
+    const mail = page.locator('#integrations-mail');
+    const mailSummary = mail.locator('summary').first();
+    await expect(mail).toHaveJSProperty('open', true);
+    await mailSummary.press('Enter');
+    await expect(mail).toHaveJSProperty('open', false);
+    await mailSummary.press('Enter');
+    await expect(mail).toHaveJSProperty('open', true);
+    await expect(page.locator('[data-navigation-context="integrations"] a[href="/admin/settings/connections"]')).toBeVisible();
     await sidebar.locator('[data-navigation-section="settings"] a').click();
+    await expect(page.locator('[data-navigation-context="settings"] a[href="/admin/settings/integrations"]')).toHaveCount(0);
     await page.locator('[data-navigation-category="team"]').click();
     await expect(page.locator('.admin-section-pages a[href="/admin/users"]')).toBeVisible();
     await expect(page.locator('.admin-section-pages a[href="/admin/roles"]')).toBeVisible();
@@ -40,9 +66,9 @@ for (const locale of ['en', 'ar'] as const) {
 test('tabs wrap on small screens and navigate without scripts', async ({ page, browser }) => {
   await page.setViewportSize({width: 320, height: 800});
   await page.goto('/admin/appearance/themes');
-  await expect(page.locator('[data-navigation-context="content"]')).toBeVisible();
+  await expect(page.locator('[data-navigation-context="site"]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  const context = await browser.newContext({javaScriptEnabled: false,storageState: '.auth/admin.json'});
+  const context = await browser.newContext({javaScriptEnabled: false,storageState: adminStorageState()});
   const plain = await context.newPage();
   await plain.goto(new URL('/admin', page.url()).href);
   await plain.locator('[data-navigation-section="operations"] a').click();

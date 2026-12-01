@@ -32,7 +32,7 @@
 .agent-role-profile time{flex-basis:100%}
 .agent-role-execution summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:650}
 /* Row gaps leave room for the avatar over each card's top edge. */
-.agent-role-grid{display:grid;gap:2rem 1rem;align-items:stretch;padding-block-start:.75rem}
+.agent-role-grid{display:grid;gap:var(--admin-panel-gap);align-items:stretch;padding-block-start:var(--admin-panel-gap)}
 @media(min-width:768px){.agent-role-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:1200px){.agent-role-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:639px){.agent-role-secondary,.agent-role-primary{min-height:44px}.agent-role-primary{width:100%}}

@@ -429,6 +429,12 @@ func (t *Templates) funcMap(r *http.Request, st *reqState, assets map[string]str
 			p := r.URL.Path
 			return navPathMatches(p, href)
 		},
+		"pageRequestID": func() string {
+			if r == nil {
+				return ""
+			}
+			return RequestIDFromContext(r.Context())
+		},
 		"path": func() string { return pathOf(r) },
 		"operationsPath": func() bool {
 			switch pathOf(r) {
