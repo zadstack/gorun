@@ -27,16 +27,16 @@
 {{if and .CanCreate (eq .Type.Slug "page")}}
 <details class="mb-4 rounded border border-line bg-panel p-4" data-purpose-page>
   <summary class="font-medium cursor-pointer">{{t "builder.preset_new"}}</summary>
-  <form method="post" action="/admin/builder/new" class="mt-3 grid gap-3 sm:grid-cols-[auto_1fr] items-center max-w-2xl">
+  <form method="post" action="/admin/builder/new" class="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-[auto_minmax(0,1fr)] items-center max-w-2xl">
     <input type="hidden" name="_csrf" value="{{csrf}}">
     <label for="preset-purpose" class="font-medium">{{t "builder.preset_purpose"}}</label>
-    <select id="preset-purpose" name="purpose" required class="h-9 rounded border border-line bg-panel px-3">
+    <select id="preset-purpose" name="purpose" required class="h-9 min-w-0 rounded border border-line bg-panel px-3">
       <option value="about">{{t "builder.purpose_about"}}</option><option value="service">{{t "builder.purpose_service"}}</option><option value="methodology">{{t "builder.purpose_methodology"}}</option><option value="contact">{{t "builder.purpose_contact"}}</option>
     </select>
     <label for="preset-title" class="font-medium">{{t "builder.preset_title"}}</label>
-    <input id="preset-title" name="title" required maxlength="200" dir="auto" class="h-9 rounded border border-line bg-panel px-3">
+    <input id="preset-title" name="title" required maxlength="200" dir="auto" class="h-9 min-w-0 rounded border border-line bg-panel px-3">
     <label for="preset-locale" class="font-medium">{{t "builder.preset_locale"}}</label>
-    <select id="preset-locale" name="locale" class="h-9 rounded border border-line bg-panel px-3">
+    <select id="preset-locale" name="locale" class="h-9 min-w-0 rounded border border-line bg-panel px-3">
       <option value="">{{t "builder.preset_locale_site"}}</option><option value="ar">{{t "builder.locale_ar"}}</option><option value="en">{{t "builder.locale_en"}}</option>
     </select>
     <p class="text-sm text-muted-foreground sm:col-span-2">{{t "builder.preset_help"}}</p>
