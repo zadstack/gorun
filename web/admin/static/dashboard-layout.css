@@ -198,7 +198,7 @@ body:has([data-dashboard-customize][open]) .dashboard-grid > .workspace-tool-dir
   border-block-end: 1px solid var(--line);
 }
 .dashboard-attention > header svg { color: var(--amber-text); }
-.dashboard-attention h2 { font-size: 1rem; font-weight: 700; }
+.dashboard-attention h2 { font-size: var(--fs-lg); font-weight: 700; }
 .dashboard-attention li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -217,7 +217,7 @@ body:has([data-dashboard-customize][open]) .dashboard-grid > .workspace-tool-dir
   background: var(--accent);
 }
 .dashboard-attention-copy { overflow-wrap: anywhere; }
-.dashboard-attention-copy p { color: var(--muted-foreground); font-size: .8rem; }
+.dashboard-attention-copy p { color: var(--muted-foreground); font-size: var(--fs-md); }
 @media (max-width: 560px) {
   .dashboard-attention li {
     grid-template-columns: auto minmax(0, 1fr) auto;

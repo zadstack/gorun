@@ -172,7 +172,7 @@
 .connection-verdict[data-result="fail"] { border-inline-start: .25rem solid var(--red); }
 .connection-verdict time, .connection-verdict-date {
   color: var(--muted-foreground);
-  font-size: .75rem;
+  font-size: var(--fs-sm);
 }
 .connection-verdict time { margin-inline-start: .5rem; }
 .connection-verdict-date { display: block; margin-block-start: .25rem; }

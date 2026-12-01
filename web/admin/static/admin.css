@@ -727,8 +727,8 @@ html[dir=rtl] .gp-palette-option[aria-selected=true] { box-shadow: inset -3px 0 
   border-block-start: 1px solid var(--line);
 }
 .admin-job-error { flex: 1 1 14rem; min-inline-size: 0; }
-.admin-job-error strong { color: var(--red); font-size: .75rem; }
-.admin-job-error p { color: var(--muted-foreground); font-size: .8125rem; overflow-wrap: anywhere; }
+.admin-job-error strong { color: var(--red); font-size: var(--fs-sm); }
+.admin-job-error p { color: var(--muted-foreground); font-size: var(--fs-md); overflow-wrap: anywhere; }
 
 
 @media (max-width: 639px) {
