@@ -10,4 +10,8 @@
 
   openLinkedPanel();
   window.addEventListener('hashchange', openLinkedPanel);
+  document.querySelector('.integrations-overview')?.addEventListener('click', (event) => {
+    const link = event.target.closest('a[href^="#"]');
+    if (link?.hash && link.hash === location.hash) openLinkedPanel();
+  });
 })();

@@ -103,7 +103,7 @@
       if (current.dataset.liveRegion === 'mail-test' && !mailTest) return;
       var fresh = next.querySelector('[data-live-region="' + current.dataset.liveRegion + '"]');
       if (!fresh) { current.remove(); return; }
-      if (current.matches('.integration-live-status, [data-live-region^="storage-check-"]')) {
+      if (current.matches('.integration-live-status, .integrations-overview-totals, [data-live-region^="storage-check-"]')) {
         if (current.innerHTML !== fresh.innerHTML) current.replaceChildren(...fresh.childNodes);
         if (fresh.hasAttribute('data-refresh-pending')) current.dataset.refreshPending = fresh.dataset.refreshPending;
         return;

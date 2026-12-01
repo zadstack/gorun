@@ -1663,6 +1663,61 @@ body:has([data-dashboard-customize][open]) .dashboard-grid > .workspace-tool-dir
 }
 .settings-hub-header h1 { font-size: 1.6rem; font-weight: 750; }
 .settings-hub-header p { margin-block-start: .25rem; color: var(--muted-foreground); }
+.integrations-overview {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+  align-items: start;
+}
+.integrations-overview-group {
+  min-inline-size: 0;
+  border: 1px solid var(--admin-panel-border);
+  border-radius: var(--radius-md);
+  background: var(--panel);
+}
+.integrations-overview-group h2 {
+  padding: .375rem .625rem;
+  border-block-end: 1px solid var(--admin-panel-border);
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  background: var(--panel-2);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+.integrations-overview-group ul { margin: 0; padding: 0; list-style: none; }
+.integrations-overview-group li + li { border-block-start: 1px solid var(--line); }
+.integrations-overview-group a {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 2.375rem;
+  padding: .25rem .625rem;
+  color: var(--ink);
+  text-decoration: none;
+}
+.integrations-overview-group a:hover { background: var(--accent); }
+.integrations-overview-group a:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.integrations-overview-name { display: flex; flex: 1; align-items: center; gap: var(--space-2); min-inline-size: 0; font-weight: 600; }
+.integrations-overview-group svg { flex: none; inline-size: 1rem; block-size: 1rem; color: var(--primary-hover); }
+[dir="rtl"] .integrations-overview-arrow { transform: scaleX(-1); }
+.integrations-overview :is(.integration-live-status, .integrations-overview-action) { font-size: var(--fs-xs); }
+.integrations-overview-action { color: var(--muted-foreground); }
+.integrations-overview-totals { display: flex; flex-wrap: wrap; gap: .25rem .875rem; color: var(--muted-foreground); font-size: var(--fs-sm); }
+.integrations .settings-panel[id] { scroll-margin-block-start: 4rem; }
+.integration-scopes { padding-inline: 1.125rem; }
+#main:has(.integrations-overview) .admin-section-pages ul { flex-wrap: nowrap; overflow-x: auto; }
+#main:has(.integrations-overview) .admin-section-pages li { flex: none; }
+#main:has(.integrations-overview) .admin-section-pages li > a { white-space: nowrap; }
+#main:has(.integrations-overview) .admin-section-pages .dashboard-pin-add { inline-size: 1.125rem; }
+@media (max-width: 767px) {
+  .admin-workspace .admin-topbar:has(~ #main .integrations-overview) { gap: .25rem; padding-inline: .5rem; }
+  #main:has(.integrations-overview) > [data-workspace-context-navigation] { display: none; }
+  .integrations-overview { grid-template-columns: minmax(0, 1fr); gap: .375rem; }
+  .integrations-overview-group h2 { padding-block: .25rem; }
+  .integrations-overview-group a { min-block-size: 2.75rem; }
+  .integrations .settings-hub-header { gap: .25rem .5rem; }
+  .integrations-overview-totals { order: 1; flex-basis: 100%; }
+}
 .integrations[data-integrations-live] { display: grid; gap: var(--admin-panel-gap); }
 .integrations[data-integrations-live] > * { margin-block: 0; }
 .integrations[data-integrations-live] > [data-live-region="issues"]:empty { display: none; }
