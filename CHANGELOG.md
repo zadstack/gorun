@@ -5,6 +5,28 @@ All notable changes to GoRun are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.30.0] - 2026-12-01
+
+### Upgrade notes
+
+- Upgrade from 0.29.x with `gorun upgrade` or the container image runbook. This release requires no database migrations, new environment variables, or dependency changes. See [the upgrade notes](docs/UPGRADE.md#030-upgrade-notes).
+
+### Added
+
+- The dashboard surfaces failed connection tests, stopped jobs, and automatic backup issues with links to the relevant actions.
+- Connection forms support Save and test. Results show when the test ran and offer guidance on failures. Saving changes clears the previous result.
+- `gorun connection set-secret` and the corresponding MCP tools support updating saved connection credentials without echoing secret values.
+
+### Changed
+
+- The Integrations workspace brings general settings, saved connections, and services into collapsible sections. Connection status indicators also appear beside names on narrow screens.
+- Job cards show the last error and offer retry for eligible jobs. Empty content lists link to creating an item or clearing filters.
+- The admin uses tighter spacing on desktop and mobile while keeping controls accessible.
+
+### Fixed
+
+- System Health keeps its failed jobs table inside the viewport on mobile, and contextual navigation reveals the current page.
+
 ## [0.29.0] - 2026-11-28
 
 ### Upgrade notes
@@ -1571,7 +1593,8 @@ linux and darwin (amd64, arm64) with checksums.
 - Hosting-platform add-ons, brand themes and the commands that served them (`tenant-init`,
   `addon-install`, `page-catalog`) are no longer part of the core.
 
-[Unreleased]: https://github.com/zadstack/gorun/compare/v0.29.0...HEAD
+[Unreleased]: https://github.com/zadstack/gorun/compare/v0.30.0...HEAD
+[0.30.0]: https://github.com/zadstack/gorun/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/zadstack/gorun/compare/v0.28.2...v0.29.0
 [0.28.2]: https://github.com/zadstack/gorun/compare/v0.28.1...v0.28.2
 [0.28.1]: https://github.com/zadstack/gorun/compare/v0.28.0...v0.28.1
