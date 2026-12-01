@@ -1757,6 +1757,7 @@ body:has([data-dashboard-customize][open]) .dashboard-grid > .workspace-tool-dir
   box-shadow: 0 .35rem 1rem rgb(0 0 0 / .08);
 }
 .operations-context .admin-section-navigation { margin: 0; }
+.operations-context .admin-section-pages li > a { white-space: normal; justify-content: flex-start; padding-inline: var(--space-1); }
 .operations-view { display: flex; gap: .25rem; }
 .operations-view > a, .operations-context > summary { min-inline-size: 44px; }
 .operations-status .operations-mobile-mail { display: none; }

@@ -66,8 +66,8 @@
 @media(max-width:639px){.bulk-bar-field{flex:1 1 100%}.bulk-bar-apply{flex:1 1 100%}}
 
 /* Content export (docs/CONTENT_STUDIO.md#export): a disclosure menu next to the primary action, anchored
-   to the actions group (not the button) so it stays on screen in both directions at 390 px. */
-.content-list-actions{position:relative}
+   to the full header so it stays inside the page when the actions wrap. */
+.content-list-header{position:relative}
 .content-export{position:static}
 .content-export>summary{list-style:none;cursor:pointer}
 .content-export>summary::-webkit-details-marker{display:none}
