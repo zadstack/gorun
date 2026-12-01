@@ -190,6 +190,22 @@ func TestConnectionSaveAndTestShowsCurrentFailureOnDashboard(t *testing.T) {
 	if row["test_status"] != "fail" || row["test_issue"] != "storage" || row["test_version"] != version || row["tested_at"] == nil {
 		t.Fatalf("expected current test evidence, got status %v issue %v", row["test_status"], row["test_issue"])
 	}
+	for range 3 {
+		form := url.Values{"version": {version}, "inspect": {"1"}}
+		resp, _ := s.post("/admin/settings/connections/"+id+"/test", form)
+		if resp.StatusCode != http.StatusSeeOther || resp.Header.Get("Location") != "/admin/settings/connections?inspect="+id {
+			t.Fatalf("inspect retest: %d %q", resp.StatusCode, resp.Header.Get("Location"))
+		}
+	}
+	row = savedConnection(t, s)
+	history, ok := row["test_history"].([]any)
+	if !ok || len(history) != 3 {
+		t.Fatalf("test history should be bounded to three entries: %v", row["test_history"])
+	}
+	_, inspector := s.do("GET", "/admin/settings/connections?inspect="+id, nil)
+	mustContain(t, inspector, `id="operations-detail"`, "Check history", "Check the bucket name, region, and access keys.")
+	_, tableOnly := s.do("GET", "/admin/settings/connections?view=table", nil)
+	mustNotContain(t, tableOnly, `id="operations-detail"`)
 	_, body := s.do("GET", editor, nil)
 	mustContain(t, body, "Check the bucket name, region, and access keys.")
 	_, body = s.do("GET", "/admin", nil)
@@ -202,7 +218,7 @@ func TestConnectionSaveAndTestShowsCurrentFailureOnDashboard(t *testing.T) {
 		t.Fatalf("save without test: %d", resp.StatusCode)
 	}
 	row = savedConnection(t, s)
-	if row["test_status"] != nil || row["test_issue"] != nil || row["tested_at"] != nil {
+	if row["test_status"] != nil || row["test_issue"] != nil || row["tested_at"] != nil || row["test_history"] != nil {
 		t.Fatal("a changed configuration retained the old test evidence")
 	}
 	_, body = s.do("GET", "/admin", nil)

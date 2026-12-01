@@ -16,6 +16,8 @@ import (
 )
 
 type connectionView struct {
+	TestHistory                                                                                                             []connectionTestEntry
+	DurationMS                                                                                                              int64
 	ID, Version, Name, Kind, Endpoint, Host, Provider, Model, Bucket, Region, TestedAt, TestStatus, TestProtocol, TestIssue string
 	TestCount                                                                                                               int
 	SecretSet                                                                                                               bool
@@ -26,7 +28,11 @@ func viewConnection(c connectionRecord) connectionView {
 	if u, e := url.Parse(c.Endpoint); e == nil {
 		host = u.Host
 	}
-	return connectionView{Host: host, ID: c.ID, Version: c.Version, Name: c.Name, Kind: c.Kind, Endpoint: c.Endpoint, Provider: c.Provider, Model: c.Model, Bucket: c.Bucket, Region: c.Region, TestedAt: c.TestedAt, TestStatus: c.TestStatus, TestCount: c.TestCount, TestProtocol: c.TestProtocol, TestIssue: c.TestIssue, SecretSet: c.Secret != ""}
+	var duration int64
+	if len(c.TestHistory) > 0 {
+		duration = c.TestHistory[0].DurationMS
+	}
+	return connectionView{TestHistory: c.TestHistory, DurationMS: duration, Host: host, ID: c.ID, Version: c.Version, Name: c.Name, Kind: c.Kind, Endpoint: c.Endpoint, Provider: c.Provider, Model: c.Model, Bucket: c.Bucket, Region: c.Region, TestedAt: c.TestedAt, TestStatus: c.TestStatus, TestCount: c.TestCount, TestProtocol: c.TestProtocol, TestIssue: c.TestIssue, SecretSet: c.Secret != ""}
 }
 
 type metricoolConnectionSummary struct {
@@ -35,6 +41,9 @@ type metricoolConnectionSummary struct {
 }
 
 type connectionsPage struct {
+	Selected    connectionView
+	LatestCheck string
+	TableOnly   bool
 	Metricool   metricoolConnectionSummary
 	Rows        []connectionView
 	Form        connectionView
@@ -76,8 +85,31 @@ func (h *handlers) renderConnections(w http.ResponseWriter, r *http.Request, sta
 			data.Error = "connectionsetup.storage_conflict"
 		}
 	}
+	query := r.URL.Query()
+	data.TableOnly = query.Get("view") == "table"
+	inspection := query.Get("inspect")
+	var firstFailure connectionView
 	for _, row := range rows {
-		data.Rows = append(data.Rows, viewConnection(row))
+		view := viewConnection(row)
+		data.Rows = append(data.Rows, view)
+		if row.TestedAt > data.LatestCheck {
+			data.LatestCheck = row.TestedAt
+		}
+		if row.ID == inspection {
+			data.Selected = view
+		}
+		if firstFailure.ID == "" && row.TestStatus == "fail" {
+			firstFailure = view
+		}
+	}
+	if data.Selected.ID == "" && len(data.Rows) > 0 {
+		data.Selected = firstFailure
+		if data.Selected.ID == "" {
+			data.Selected = data.Rows[0]
+		}
+	}
+	if data.TableOnly {
+		data.Selected = connectionView{}
 	}
 	w.Header().Set("Cache-Control", "no-store")
 	h.tpl.RenderWith(w, r, status, "admin", "pages/settings/connections.html", data)
@@ -224,7 +256,11 @@ func (h *handlers) connectionsTest(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if h.runConnectionTest(w, r, c) {
-		redirect(w, r, connectionsAdminPath)
+		target := connectionsAdminPath
+		if r.PostForm.Get("inspect") == "1" {
+			target += "?inspect=" + url.QueryEscape(c.ID)
+		}
+		redirect(w, r, target)
 	}
 }
 
@@ -236,6 +272,7 @@ func (h *handlers) runConnectionTest(w http.ResponseWriter, r *http.Request, c c
 	}
 	started := time.Now()
 	result, probeErr := probeConnection(r.Context(), c, s)
+	result.DurationMS = time.Since(started).Milliseconds()
 	if err = h.writeConnection(r.Context(), recordConnectionProbe(c, result, probeErr), c.Version, "connections.test", false); err != nil {
 		h.connectionError(w, r, err)
 		return false

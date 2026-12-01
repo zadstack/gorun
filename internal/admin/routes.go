@@ -90,6 +90,7 @@ func (h *handlers) routes() {
 	updates.Post("/system/updates/refresh", h.refreshLatest)
 
 	sys := r.With(auth.RequirePerm(PermHealth))
+	sys.Get("/system/operations", h.operations)
 	sys.Get("/system/health", h.health)
 	sys.Get("/system/jobs", h.jobsList)
 	sys.Post("/system/jobs/{id}/retry", h.jobRetry)

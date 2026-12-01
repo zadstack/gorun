@@ -19,14 +19,14 @@ func TestNavigationSectionsKeepDestinationsAndRouteOwnership(t *testing.T) {
 		{ID: "site.analytics", Href: "/admin/analytics", Group: "site"},
 	}
 	for _, tc := range []struct{ path, section, group string }{
-		{"/admin", "home", "home"}, {"/admin/website", "site", "site-pages"}, {"/admin/content/post/new", "content", "content"},
-		{"/admin/taxonomies/tags", "content", "structure"}, {"/admin/menus/new", "site", "site-pages"},
-		{"/admin/settings/seo/audit", "site", "site-search"}, {"/admin/redirects", "site", "site-search"}, {"/admin/builder/42", "site", "site-design"},
-		{"/admin/analytics", "site", "site-analytics"},
+		{"/admin", "home", "home"}, {"/admin/website", "content", "site-pages"}, {"/admin/content/post/new", "content", "content"},
+		{"/admin/taxonomies/tags", "content", "structure"}, {"/admin/menus/new", "content", "site-pages"},
+		{"/admin/settings/seo/audit", "content", "site-search"}, {"/admin/redirects", "content", "site-search"}, {"/admin/builder/42", "content", "site-design"},
+		{"/admin/analytics", "content", "site-analytics"},
 		{"/agents", "canvas", "canvas"}, {"/admin/canvases/42", "canvas", "canvas"}, {"/admin/agents/keys/new", "settings", "integrations"},
 		{"/admin/reports/1", "inbox", "inbox"}, {"/admin/users/1", "settings", "team"}, {"/admin/roles", "settings", "team"},
 		{"/admin/settings/mail", "settings", "settings"}, {"/admin/settings/ai", "settings", "settings"},
-		{"/admin/system/jobs", "settings", "system"}, {"/admin/plugin", "settings", "module:field_kit"}, {"/admin/extra", "settings", "other"},
+		{"/admin/system/jobs", "operations", "system"}, {"/admin/plugin", "settings", "module:field_kit"}, {"/admin/extra", "settings", "other"},
 	} {
 		t.Run(tc.path, func(t *testing.T) {
 			sections := navigationSections(groupNav(items), items, tc.path, nil)
@@ -102,7 +102,7 @@ func TestNavigationSectionsRespectVisibleSubsetAndCommerce(t *testing.T) {
 		t.Fatal("empty visibility recreated pages")
 	}
 	sections = navigationSections(groupNav(all), all, "/admin/products/1", nil)
-	if sections[len(sections)-1].Key != "commerce" || !sections[len(sections)-1].Active {
+	if sections[1].Key != "commerce" || !sections[1].Active {
 		t.Fatal("optional commerce missing")
 	}
 	if section, _ := navigationLocation(visible, "/admin/users/1"); section != "" {
@@ -113,13 +113,13 @@ func TestNavigationSectionsPreservePersonalRanksAndItems(t *testing.T) {
 	items := []NavItem{{ID: "second", Href: "/admin/b", Group: "system"}, {ID: "first", Href: "/admin/a", Group: "system"}, {ID: "dashboard", Href: "/admin"}, {ID: "custom", Href: "/admin/custom", Group: "fresh_module"}}
 	pref := []string{"system", ""}
 	sections := navigationSections(groupNav(items, pref), items, "/admin/b", pref)
-	if sections[0].Key != "settings" || sections[1].Key != "home" {
+	if sections[0].Key != "operations" || sections[1].Key != "home" {
 		t.Fatal(sections)
 	}
 	if sections[0].Groups[0].Items[0].ID != "second" || sections[0].Groups[0].Items[1].ID != "first" {
 		t.Fatal("item order changed")
 	}
-	if len(sections[0].Groups) != 2 {
+	if len(sections[2].Groups) != 1 || sections[2].Groups[0].Key != "module:fresh_module" {
 		t.Fatal("new module disappeared")
 	}
 }
@@ -127,7 +127,7 @@ func TestNavigationSectionsPreservePersonalRanksAndItems(t *testing.T) {
 func TestNavigationBuilderUsesAuthorizedWebsiteSubset(t *testing.T) {
 	items := []NavItem{{ID: "appearance.themes", Href: "/admin/appearance/themes", Group: "appearance"}}
 	sections := navigationSections(groupNav(items), items, "/admin/builder/content-id", nil)
-	if len(sections) != 1 || !sections[0].Active || sections[0].Key != "site" || sections[0].Href != "/admin/website" {
+	if len(sections) != 1 || !sections[0].Active || sections[0].Key != "content" || sections[0].Href != "/admin/appearance/themes" {
 		t.Fatal("builder lost authorized Website context", sections)
 	}
 	if section, _ := navigationLocation(nil, "/admin/builder/content-id"); section != "" {
@@ -139,7 +139,7 @@ func TestWebsiteOverviewDoesNotCreateUnauthorizedSection(t *testing.T) {
 	items := []NavItem{{ID: "dashboard", Href: "/admin"}}
 	sections := navigationSections(groupNav(items), items, "/admin/website", nil)
 	for _, s := range sections {
-		if s.Key == "site" || s.Active {
+		if s.Key == "content" || s.Active {
 			t.Fatal("website inferred without authorized destination", sections)
 		}
 	}
@@ -162,7 +162,7 @@ func TestSiteDesignDeepLinksUseOnlyAuthorizedEntry(t *testing.T) {
 	item := NavItem{ID: "site-builder", Href: "/admin/site-design", Group: "appearance"}
 	for _, path := range []string{"/admin/site-design", "/admin/site-builder", "/admin/site-builder/review/activate", "/admin/appearance/identity"} {
 		section, group := navigationLocation([]NavItem{item}, path)
-		if section != "site" || group != "site-design" || !navPathMatches(path, item.Href) {
+		if section != "content" || group != "site-design" || !navPathMatches(path, item.Href) {
 			t.Fatalf("wrong alias %s: %s/%s", path, section, group)
 		}
 		section, group = navigationLocation(nil, path)

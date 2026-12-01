@@ -202,7 +202,7 @@ test('capture current README product screens with synthetic campaign data', asyn
   await page.setViewportSize({width:1440,height:800});
   await page.goto('/admin/content/post');
   await expect(page.locator('[data-navigation-context="content"]')).toBeVisible();
-  await expect(page.locator('[data-navigation-sections] [data-navigation-section]')).toHaveCount(7);
+  await expect(page.locator('#admin-sidebar [data-navigation-section]')).toHaveCount(7);
   const dock=page.locator('[data-agents-dock]'),drawer=dock.locator('dialog');
   await expect(dock.locator('[data-dock-open]')).toBeVisible();
   await shot('admin-navigation-en.png');

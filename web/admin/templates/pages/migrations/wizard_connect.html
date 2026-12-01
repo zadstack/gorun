@@ -71,7 +71,7 @@
     <button type="submit" class="h-9 px-4 rounded bg-blue text-white font-medium hover:bg-blue-hover focus:outline-none focus:ring-[3px] focus:ring-blue-soft">{{t "wpmigrate.connect.submit"}}</button>
   </form>
 
-  <form hx-post="/admin/migrations/upload" hx-encoding="multipart/form-data" hx-target="#main" hx-swap="innerHTML" class="rounded border border-line bg-panel p-4 space-y-3">
+  <form hx-post="/admin/migrations/upload" hx-encoding="multipart/form-data" hx-target="#admin-page" hx-swap="innerHTML" class="rounded border border-line bg-panel p-4 space-y-3">
     <h2 class="text-base font-bold flex items-center gap-1.5">{{icon "file-up"}}<span>{{t "wpmigrate.connect.wxr_title"}}</span></h2>
     <p class="text-xs text-muted-foreground">{{t "wpmigrate.connect.wxr_help"}}</p>
     <div>

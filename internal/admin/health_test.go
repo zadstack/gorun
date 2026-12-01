@@ -56,6 +56,14 @@ func TestHealthReportsJobsBacklog(t *testing.T) {
 		t.Fatalf("queued backlog not reported: %v", m)
 	}
 
+	resp, operations := s.do("GET", "/admin/system/operations", nil)
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("operations: %d", resp.StatusCode)
+	}
+	mustContain(t, operations, "Stopped jobs", "boom dead", "Recent application errors",
+		`data-operation-job="`+ids[0]+`"`, `name="back" value="/admin/system/operations"`)
+	mustNotContain(t, operations, `data-operation-job="`+ids[1]+`"`)
+
 	_, dashboard := s.do("GET", "/admin", nil)
 	mustContain(t, dashboard, "Jobs that ran out of retries", `href="/admin/system/jobs?status=dead"`)
 	resp, _ = s.post("/admin/system/jobs/"+ids[0]+"/retry", url.Values{"back": {"/admin/system/health"}})

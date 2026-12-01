@@ -77,7 +77,7 @@
 <section class="mb-4 rounded border border-line bg-panel p-4" aria-labelledby="h-jobs">
   <div class="flex items-center justify-between mb-3">
     <h2 id="h-jobs" class="text-base font-bold">{{t "admin.health.jobs"}}</h2>
-    <a href="/admin/system/jobs" class="text-blue hover:text-blue-hover underline underline-offset-2">{{t "admin.dashboard.view_all"}}</a>
+    {{if not (index workspaceTools.NavigationURLs "/admin/system/jobs")}}<a href="/admin/system/jobs" class="text-blue hover:text-blue-hover underline underline-offset-2">{{t "admin.dashboard.view_all"}}</a>{{end}}
   </div>
   <dl class="grid grid-cols-2 sm:grid-cols-5 gap-2 mb-4">
     <div class="rounded border border-line bg-bg p-2"><dt class="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{{t "admin.jobs.status_queued"}}</dt><dd class="font-mono text-lg" data-stat="queued">{{.Jobs.Queued}}</dd></div>

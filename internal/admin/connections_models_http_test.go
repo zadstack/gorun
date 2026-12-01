@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -75,7 +76,7 @@ func TestConnectionModelsSourceVersionSecretAndNoPersistence(t *testing.T) {
 	}
 	run(200)
 	current, _ := h.loadConnection(ctx, c.ID)
-	if current != c {
+	if !reflect.DeepEqual(current, c) {
 		t.Fatal("discovery mutated saved profile")
 	}
 	f.Set("version", "stale")

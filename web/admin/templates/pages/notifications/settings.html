@@ -3,7 +3,6 @@
   never rendered; only whether one is stored. */}}
 {{define "title"}}{{t "notifydelivery.settings.title"}}{{end}}
 {{define "content"}}
-<link rel="stylesheet" href="{{asset "account.css"}}">
 <link rel="stylesheet" href="{{asset "notify-delivery.css"}}">
 <div class="account-page" data-notify-settings>
 {{template "partials/page-header" (dict "Title" (t "notifydelivery.settings.title") "Subtitle" (t "notifydelivery.settings.subtitle") "Secondary" "/admin/account/notifications" "SecondaryLabel" (t "notifydelivery.settings.my_prefs") "SecondaryIcon" "bell")}}

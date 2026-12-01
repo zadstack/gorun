@@ -18,12 +18,17 @@ type setupPage struct {
 
 func (h *adminHandlers) setupData(ctx context.Context) setupPage {
 	s := h.svc
-	stripeDB := s.d.Settings.GetString(ctx, SettingStripeSecret, "") != ""
-	webhookDB := s.d.Settings.GetString(ctx, SettingWebhookSecret, "") != ""
-	stripeEnv := s.d.Config.Stripe.SecretKey != ""
-	webhookEnv := s.d.Config.Stripe.WebhookSecret != ""
-	stripeReady := s.stripeSecretKey(ctx) != ""
-	webhookReady := s.webhookSecret(ctx) != ""
+	mode := s.stripeMode(ctx)
+	stripeSetting, webhookSetting := SettingStripeSecret, SettingWebhookSecret
+	if mode == "test" {
+		stripeSetting, webhookSetting = SettingStripeTestKey, SettingWebhookTest
+	}
+	stripeDB := s.secretSetting(ctx, stripeSetting, "") != ""
+	webhookDB := s.secretSetting(ctx, webhookSetting, "") != ""
+	stripeEnv := mode == "live" && !stripeDB && s.d.Config.Stripe.SecretKey != ""
+	webhookEnv := mode == "live" && !webhookDB && s.d.Config.Stripe.WebhookSecret != ""
+	stripeReady := stripeDB || stripeEnv
+	webhookReady := webhookDB || webhookEnv
 
 	serverCount := 0
 	if servers, err := s.Servers(ctx); err == nil {
@@ -42,7 +47,7 @@ func (h *adminHandlers) setupData(ctx context.Context) setupPage {
 	webhookBase := base + "/webhooks/stripe"
 	return setupPage{
 		StripeReady: stripeReady, WebhookReady: webhookReady,
-		StripeFromEnv: stripeEnv && !stripeDB, WebhookFromEnv: webhookEnv && !webhookDB,
+		StripeFromEnv: stripeEnv, WebhookFromEnv: webhookEnv,
 		StripeFromDB: stripeDB, WebhookFromDB: webhookDB,
 		ServerCount: serverCount, SellableProducts: sellable,
 		ReadyToSell: stripeReady && webhookReady && serverCount > 0 && sellable > 0,

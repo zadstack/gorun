@@ -218,7 +218,7 @@ cd e2e && npx playwright test global.setup accounts passkeys
 - `internal/auth/migrations/0014_passkeys.sql`.
 - `internal/auth/twofactor*.go`, `sessions.go`, `session_start.go`: two-factor state and reset.
 - `web/admin/templates/pages/auth/two-factor-setup.html`, `two-factor.html`, `account.html` (passkey summary only).
-- `web/admin/static/passkeys.js`, `account.css`.
+- `web/admin/static/passkeys.js`, shared styles in `web/admin/static/admin.css`.
 - `internal/auth/catalog/{en,ar}.json`: strings.
 - `e2e/tests/passkeys.spec.ts`: own server on `http://localhost:<port>` (the shared suite server is
   `127.0.0.1`, which cannot be an RP ID, and a passkey on the shared admin would change every later sign-in).

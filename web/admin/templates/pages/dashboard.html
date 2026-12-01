@@ -1,7 +1,6 @@
 {{/* Data: .Widgets []template.HTML (rendered by the admin module, or by the auth placeholder route until it is removed). */}}
 {{define "title"}}{{t "core.dashboard.title"}}{{end}}
 {{define "content"}}
-<link rel="stylesheet" href="{{asset "dashboard-layout.css"}}">
 <script src="{{asset "dashboard-layout.js"}}" defer></script>
 {{$welcome := ""}}{{with user}}{{$welcome = t "core.dashboard.welcome" .Name}}{{end}}
 {{template "partials/page-header" (dict "Title" (t "core.dashboard.title") "Subtitle" $welcome "Class" "dashboard-page-heading")}}

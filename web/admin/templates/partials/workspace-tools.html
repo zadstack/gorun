@@ -12,13 +12,20 @@
      dock's own aside is the landmark). Every page destination is owned by its
      section tabs or a personal pin. */}}
 {{define "partials/workspace-tools-rail"}}
-<div class="workspace-tools-rail">{{template "partials/agents-dock" .}}</div>
+<div class="workspace-tools-rail{{if operationsPath}} operations-utility-rail{{end}}">
+{{if operationsPath}}<h2 class="operations-rail-title">{{t "admin.operations.bot_rail"}}</h2>{{end}}
+{{template "partials/agents-dock" .}}
+{{if and (operationsPath) (can "settings.manage")}}
+<a class="operations-mail" href="/admin/settings/mail">{{icon "mail"}}<span>{{t "admin.operations.mail"}}</span></a>
+{{end}}
+</div>
 {{end}}
 
 {{/* Every region the shortcut projection owns, refreshed after a pin change. */}}
 {{define "partials/workspace-navigation"}}
 {{template "partials/workspace-tool-directory" .}}
 {{template "partials/navigation-section-list" .}}
+{{template "partials/navigation-settings" .}}
 <div data-workspace-context-navigation>{{template "partials/navigation-tabs" .}}</div>
 {{end}}
 

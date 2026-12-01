@@ -120,7 +120,7 @@ func TestDashboardSetupResendPresenceWithoutSecrets(t *testing.T) {
 		}
 	}
 	_, page := s.do("GET", "/admin", nil)
-	re := regexp.MustCompile(`(?s)<li[^>]*>.*?/admin/settings/mail.*?</li>`)
+	re := regexp.MustCompile(`(?s)<li[^>]*data-setup-item="onboarding.email"[^>]*>.*?</li>`)
 	email := re.FindString(page)
 	mustContain(t, email, "Not configured")
 	mustNotContain(t, page, "encrypted-secret-marker", "leftover.smtp.example")

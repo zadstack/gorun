@@ -1,1 +1,20 @@
-{"nav":"Memberships"}
+{
+  "nav": "Memberships",
+  "intro": "Manage memberships and review their effective status based on the membership period and grace period.",
+  "personal": "My membership",
+  "empty": "No memberships have been recorded.",
+  "plan": "Plan",
+  "recorded_status": "Recorded status",
+  "period_start": "Period start (UTC)",
+  "period_end": "Period end (UTC)",
+  "grace_until": "Grace period end (UTC)",
+  "cancel_at_period_end": "Stop renewal at the end of the period",
+  "status.active": "Active",
+  "status.pending-renewal": "Pending renewal",
+  "status.cancelled": "Cancelled",
+  "status.expired": "Expired",
+  "status.suspended": "Suspended",
+  "status.pending": "Pending start",
+  "status.grace": "In grace period",
+  "status.invalid": "Invalid"
+}

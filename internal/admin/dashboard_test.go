@@ -68,10 +68,10 @@ func TestIntegrationKeysAndAuditNavigation(t *testing.T) {
 	_, page := s.do("GET", "/admin", nil)
 	// Only section destinations occupy the primary sidebar. The detailed
 	// key and audit links live in the corresponding contextual page tabs.
-	mustContain(t, page, `data-navigation-section="canvas"`, `data-navigation-section="settings"`)
+	mustContain(t, page, `data-navigation-section="canvas"`, `data-navigation-section="operations"`, `data-navigation-section="settings"`)
 	_, page = s.do("GET", "/admin/agents/keys", nil)
 	mustContain(t, page, `data-navigation-context="settings"`, `data-navigation-category="integrations" aria-current="true"`, `href="/admin/agents/keys" aria-current="page"`)
 	mustNotContain(t, page, `href="/admin/agents/audit"`)
 	_, page = s.do("GET", "/admin/agents/audit", nil)
-	mustContain(t, page, `data-navigation-context="settings"`, `href="/admin/agents/audit"`)
+	mustContain(t, page, `data-navigation-context="operations"`, `href="/admin/agents/audit"`)
 }

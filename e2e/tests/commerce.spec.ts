@@ -203,6 +203,29 @@ test.describe.serial('commerce with the fake billing server', () => {
     process.env.E2E_MAGIC_TOKEN = m[1];
   });
 
+  test('entitlement actions remain reachable at narrow widths', async ({ page }) => {
+    const database = db();
+    const plan = 'e2e-' + 'long-plan-'.repeat(32);
+    try {
+      database.prepare('UPDATE entitlements SET plan_code = ? WHERE order_id = ?').run(plan, orderID);
+      for (const width of [320, 768, 820]) {
+        await page.setViewportSize({ width, height: 850 });
+        await page.goto('/admin/commerce/entitlements');
+        const table = page.locator('.commerce-table');
+        await expect(table).toContainText(plan);
+        await table.focus();
+        await expect(table).toBeFocused();
+        const action = table.locator('button[type="submit"]').last();
+        await action.scrollIntoViewIfNeeded();
+        await expect(action).toBeInViewport();
+        expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+      }
+    } finally {
+      database.prepare('UPDATE entitlements SET plan_code = ? WHERE order_id = ?').run('pro', orderID);
+      database.close();
+    }
+  });
+
   test('magic link → /account shows the entitlement as active → Open gets a login link', async ({ browser }) => {
     const ctx = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const page = await ctx.newPage();

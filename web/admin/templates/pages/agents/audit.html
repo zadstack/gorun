@@ -2,7 +2,7 @@
 {{define "title"}}{{t "admin.audit.title"}}{{end}}
 {{define "content"}}
 <h1 class="text-[22px] font-bold mb-3">{{t "admin.audit.title"}}</h1>
-<form method="get" action="/admin/agents/audit" hx-get="/admin/agents/audit" hx-target="#main" hx-push-url="true"
+<form method="get" action="/admin/agents/audit" hx-get="/admin/agents/audit" hx-target="#admin-page" hx-push-url="true"
       class="mb-4 rounded border border-line bg-panel p-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4 items-end">
   <div>
     <label for="a-kind" class="block text-xs font-medium mb-1">{{t "admin.audit.actor_kind"}}</label>

@@ -1,7 +1,6 @@
 {{/* Data: generalPage */}}
 {{define "title"}}{{t "admin.settings.title"}}{{end}}
 {{define "content"}}
-<h1 class="text-[22px] font-bold mb-3">{{t "admin.settings.title"}}</h1>
-{{template "partials/settings_tabs" "general"}}
+{{template "partials/page-header" (dict "Title" (t "admin.settings.title"))}}
 {{template "partials/general-settings-form" .}}
 {{end}}

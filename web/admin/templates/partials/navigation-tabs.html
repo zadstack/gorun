@@ -9,10 +9,10 @@
   {{$single := eq (len .Groups) 1}}
   {{range .Groups}}{{if or .Active $single}}
   <nav class="admin-section-pages" aria-label="{{t "core.nav.section.pages"}}">
-    <ul>{{range .Items}}<li class="dashboard-pinnable" data-nav-id="{{.ID}}">
+    <ul>{{range .Items}}{{if not (and (eq path "/admin/settings/connections") (eq .Href "/admin/settings/connections"))}}<li class="dashboard-pinnable" data-nav-id="{{.ID}}">
       <a href="{{.Href}}" {{if active .Href}}aria-current="page"{{end}}>{{icon .Icon}}<span>{{t .LabelKey}}</span></a>
       {{if ne .ID "dashboard"}}<button type="button" class="dashboard-pin-add" data-sidebar-pin-add aria-label="{{t "dashboardpins.add"}}: {{t .LabelKey}}" title="{{t "dashboardpins.add"}}">＋</button>{{end}}
-    </li>{{end}}</ul>
+    </li>{{end}}{{end}}</ul>
   </nav>
   {{end}}{{end}}
 </div>

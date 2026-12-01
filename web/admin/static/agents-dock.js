@@ -88,7 +88,12 @@
       button.append(el('strong', title(item)), el('small', `${item.board} · ${item.configured ? labels.configured : labels.setup}`));
       button.addEventListener('click', () => showDetail(item, true)); list.append(button);
       if (index < 5) {
-        const shortcut = el('button', initials(item)); shortcut.type = 'button';
+        const shortcut = el('button'); shortcut.type = 'button';
+        const shortName = el('span', initials(item));
+        shortName.className = 'agents-dock-short-name';
+        const fullName = el('span', title(item));
+        fullName.className = 'agents-dock-full-name';
+        shortcut.append(shortName, fullName);
         shortcut.title = `${title(item)} · ${item.board}`; shortcut.setAttribute('aria-label', shortcut.title);
         shortcut.setAttribute('aria-haspopup','dialog'); shortcut.addEventListener('click', () => open(shortcut,identity(item))); shortcuts.append(shortcut);
       }

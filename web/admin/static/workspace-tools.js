@@ -2,8 +2,8 @@
   'use strict';
   let controller;
   // The regions the navigation projection owns (partials/workspace-navigation):
-  // the dashboard directory, the sidebar sections and the contextual tabs.
-  const selectors = ['.workspace-tool-groups','[data-navigation-sections]','[data-workspace-context-navigation]'];
+  // the dashboard directory, the sidebar sections and settings, and the contextual tabs.
+  const selectors = ['.workspace-tool-groups','[data-navigation-sections]','[data-navigation-settings]','[data-workspace-context-navigation]'];
   function revealCurrentPage() {
     const current = document.querySelector('.admin-section-pages a[aria-current="page"]');
     const list = current?.closest('ul');
@@ -62,7 +62,7 @@
   }
   revealCurrentPage();
   document.addEventListener('htmx:afterSettle', event => {
-    if (event.detail.target?.id === 'main') revealCurrentPage();
+    if (event.detail.target?.id === 'admin-page') revealCurrentPage();
   });
   document.addEventListener('gorun:dashboard-pins-changed', refreshTools);
   window.addEventListener('pagehide', () => controller?.abort());

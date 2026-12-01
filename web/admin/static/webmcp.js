@@ -59,7 +59,7 @@
           path: location.pathname + location.search,
           title: document.title,
           heading: main?.querySelector('h1')?.textContent.trim() || '',
-          section: document.querySelector('[data-navigation-sections] [aria-current]')?.textContent.trim() || '',
+          section: document.querySelector('[data-navigation-section] [aria-current]')?.textContent.trim() || '',
           text: text.length > MAX_TEXT ? text.slice(0, MAX_TEXT) + '…' : text,
           truncated: text.length > MAX_TEXT,
         };

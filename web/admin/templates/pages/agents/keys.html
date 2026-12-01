@@ -3,11 +3,9 @@
 {{define "content"}}
 <link rel="stylesheet" href="{{asset "audit-workspace.css"}}">
 <script defer src="{{asset "audit-workspace.js"}}"></script>
-<link rel="stylesheet" href="{{asset "admin-contained.css"}}">
 <link rel="stylesheet" href="{{asset "agent-connect.css"}}">
 <div class="admin-contained admin-key-directory">
 {{template "partials/page-header" (dict "Title" (t "admin.keys.title") "Subtitle" (t "admin.keys.subtitle") "Action" "#key-create" "ActionLabel" (t "admin.keys.new") "ActionIcon" "plus" "ActionHook" (dataAttr "key-create-open"))}}
-{{if can "settings.manage"}}<div class="mb-4">{{template "partials/integration-navigation" "keys"}}</div>{{end}}
 {{if .Plaintext}}
 <section role="status" class="mb-4 rounded border border-green bg-green-soft p-4" x-data="{ copied: false }" data-key-created hx-history="false">
   <h2 class="text-base font-bold text-green mb-1">{{t "admin.keys.created_title"}}</h2>
@@ -32,7 +30,7 @@
     <div class="section-head">
       <h2 id="k-list" class="section-title">{{t "admin.keys.list"}}</h2>
       <nav class="key-filter" aria-label="{{t "admin.keys.filter"}}">
-        <a href="/admin/agents/keys" class="btn btn-sm {{if not .Filter}}btn-secondary is-current{{else}}btn-ghost{{end}}" {{if not .Filter}}aria-current="page"{{end}}>{{t "admin.keys.filter_all"}}</a>
+        {{if .Filter}}<a href="/admin/agents/keys" class="btn btn-sm btn-ghost">{{t "admin.keys.filter_all"}}</a>{{else}}<span aria-current="true" class="btn btn-sm btn-secondary is-current">{{t "admin.keys.filter_all"}}</span>{{end}}
         <a href="/admin/agents/keys?status=active" class="btn btn-sm {{if eq .Filter "active"}}btn-secondary is-current{{else}}btn-ghost{{end}}" {{if eq .Filter "active"}}aria-current="page"{{end}}>{{t "admin.keys.filter_active"}}</a>
         <a href="/admin/agents/keys?status=inactive" class="btn btn-sm {{if eq .Filter "inactive"}}btn-secondary is-current{{else}}btn-ghost{{end}}" {{if eq .Filter "inactive"}}aria-current="page"{{end}}>{{t "admin.keys.filter_inactive"}}</a>
       </nav>

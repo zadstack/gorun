@@ -211,6 +211,29 @@ func TestMembershipPublicPageAnonymousAndEscaping(t *testing.T) {
 	}
 }
 
+func TestMembershipAdminPageUsesSharedWorkspace(t *testing.T) {
+	s, _, staff, alice, _, app := setup(t)
+	g, err := s.SaveGrant(staff, GrantInput{Grant: Grant{OwnerID: actor(alice), PlanID: "paid", Status: "active", PeriodEnd: "2027-01-01T00:00:00Z"}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := httptest.NewRecorder()
+	app.Handler.ServeHTTP(w, httptest.NewRequest("GET", "/admin/membership", nil).WithContext(staff))
+	if w.Code != 200 {
+		t.Fatal(w.Code, w.Body.String())
+	}
+	for _, want := range []string{"admin-workspace", "page-header-title", `action="/admin/membership/grants"`, `name="expected_version" value="` + g.Version + `"`, `value="active" selected`, g.PeriodEnd} {
+		if !strings.Contains(w.Body.String(), want) {
+			t.Errorf("missing %q from the membership management page", want)
+		}
+	}
+	w = httptest.NewRecorder()
+	app.Handler.ServeHTTP(w, httptest.NewRequest("GET", "/admin/membership", nil).WithContext(alice))
+	if w.Code != 403 {
+		t.Fatalf("membership management without permission returned %d", w.Code)
+	}
+}
+
 func TestMembershipAPIReadScopesManageAndCSRF(t *testing.T) {
 	s, _, staff, alice, bob, app := setup(t)
 	if _, e := s.SaveGrant(staff, GrantInput{Grant: Grant{OwnerID: actor(alice), PlanID: "paid", Status: "active", PeriodEnd: "2027-01-01T00:00:00Z"}}); e != nil {

@@ -6,6 +6,7 @@ import (
 	"database/sql"
 	"encoding/json"
 	"errors"
+	"slices"
 	"strings"
 	"time"
 
@@ -101,13 +102,14 @@ func actor(ctx context.Context) string {
 
 	return u.ID
 }
+
+var grantStatuses = []string{"active", "pending-renewal", "cancelled", "expired", "suspended"}
+
 func validGrant(g Grant) bool {
 	if g.OwnerID == "" || g.PlanID == "" || ((g.Status == "cancelled" || g.Status == "pending-renewal") && g.PeriodEnd == "") {
 		return false
 	}
-	switch g.Status {
-	case "active", "pending-renewal", "expired", "cancelled", "suspended":
-	default:
+	if !slices.Contains(grantStatuses, g.Status) {
 		return false
 	}
 	start, e := parse(g.PeriodStart)

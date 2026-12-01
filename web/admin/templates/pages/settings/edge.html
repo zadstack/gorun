@@ -1,10 +1,9 @@
 {{define "title"}}{{t "admin.settings.edge.title"}}{{end}}
 {{define "content"}}
-<h1 class="text-[22px] font-bold mb-3">{{t "admin.settings.title"}}</h1>
-{{template "partials/settings_tabs" "edge"}}
-<p class="mb-4 max-w-3xl text-sm text-muted-foreground">{{t "admin.settings.edge.intro"}}</p>
-{{if .CheckedAt}}<p role="status" class="mb-4 max-w-3xl rounded border border-green bg-green-soft px-3 py-2">{{t "admin.settings.edge.checked"}} <span dir="ltr">{{.Label}} · {{.SiteID}} · {{.ManagerID}}</span></p>{{else if .KeySet}}<p class="mb-4 max-w-3xl text-sm text-muted-foreground">{{t "admin.settings.edge.unchecked"}}</p>{{end}}
-<form method="post" action="/admin/settings/edge" class="rounded border border-line bg-panel p-4 space-y-4 max-w-3xl">
+{{template "partials/page-header" (dict "Title" (t "admin.settings.edge.title"))}}
+<p class="mb-2 text-sm text-muted-foreground">{{t "admin.settings.edge.intro"}}</p>
+{{if .CheckedAt}}<p role="status" class="mb-2 rounded border border-green bg-green-soft px-3 py-2">{{t "admin.settings.edge.checked"}} <span dir="ltr">{{.Label}} · {{.SiteID}} · {{.ManagerID}}</span></p>{{else if .KeySet}}<p class="mb-2 text-sm text-muted-foreground">{{t "admin.settings.edge.unchecked"}}</p>{{end}}
+<form method="post" action="/admin/settings/edge" class="admin-settings-form">
   <input type="hidden" name="_csrf" value="{{csrf}}">
   <div>
     <label for="edge-origin" class="block font-medium mb-1">{{t "admin.settings.edge.origin"}}</label>
