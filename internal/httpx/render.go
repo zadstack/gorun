@@ -429,7 +429,14 @@ func (t *Templates) funcMap(r *http.Request, st *reqState, assets map[string]str
 			p := r.URL.Path
 			return navPathMatches(p, href)
 		},
-		"path":     func() string { return pathOf(r) },
+		"path": func() string { return pathOf(r) },
+		"operationsPath": func() bool {
+			switch pathOf(r) {
+			case "/admin/settings/connections", "/admin/system/operations", "/admin/system/health", "/admin/system/jobs", "/admin/system/errors":
+				return true
+			}
+			return false
+		},
 		"icon":     icon,
 		"json":     toJSON,
 		"date":     formatDate,

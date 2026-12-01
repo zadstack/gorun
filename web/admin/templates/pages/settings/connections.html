@@ -1,21 +1,20 @@
 {{define "title"}}{{t "admin.connections.title"}}{{end}}
 {{define "content"}}
-<link rel="stylesheet" href="{{asset "connection-setup.css"}}">
 <script src="{{asset "connection-setup.js"}}" defer></script>
 <script src="{{asset "connection-models.js"}}" defer></script>
 <script src="{{asset "connections-table.js"}}" defer></script>
-<div class="connection-setup connections-directory space-y-5">
+<div class="connection-setup connections-directory operations-directory space-y-5">
 <header class="connections-header">
   <p class="connections-breadcrumb"><a href="/admin/settings/general">{{t "admin.settings.title"}}</a><span aria-hidden="true">/</span><span>{{t "admin.integrations.title"}}</span></p>
   <div class="connections-heading">
     <div>
-      <h1>{{t "admin.integrations.hub_title"}}</h1>
+      <h1>{{t "admin.operations.title"}}</h1>
       <p>{{t "connectiontable.subtitle"}}</p>
     </div>
     <a class="btn connections-add" href="/admin/settings/connections?new=1#connection-editor" data-connection-create {{if .Form.ID}}data-editing{{end}}>{{icon "plus"}}{{t "admin.connections.add"}}</a>
   </div>
 </header>
-{{template "partials/integration-navigation" "connections"}}
+
 {{if .Metricool.Present}}<details class="connections-automation"><summary>{{t "auditworkspace.other_integration"}} · Metricool</summary><section class="connection-metricool" data-metricool-summary data-metricool-state="{{.Metricool.State}}" aria-labelledby="connection-metricool-heading">
 <div><h2 id="connection-metricool-heading">Metricool</h2><p>{{t "connectionmetricool.scope"}}</p></div>
 <div class="connection-metricool-state"><strong>{{if eq .Metricool.State "not_configured"}}{{t "metricoolstatus.not_configured"}}{{else if eq .Metricool.State "pass"}}{{t "admin.connections.test_pass"}}{{else if eq .Metricool.State "fail"}}{{t "admin.connections.test_fail"}}{{else}}{{t "admin.connections.not_tested"}}{{end}}</strong>{{if eq .Metricool.State "pass"}}<p>{{t "connectionmetricool.pass"}}</p>{{else if eq .Metricool.State "fail"}}<p>{{t "connectionmetricool.fail"}}</p>{{else}}<p>{{t "connectionmetricool.setup"}}</p>{{end}}{{with .Metricool.TestedAt}}<time datetime="{{.}}" dir="ltr">{{.}}</time>{{end}}</div>
@@ -75,7 +74,10 @@
 <p class="mt-2 text-xs text-muted-foreground">{{t "admin.connections.removal_note"}}</p>
 {{end}}
 </details>
-{{template "partials/connection-directory-table" .Rows}}
+<div class="operations-panels{{if and .Selected.ID (not (or .Form.ID .New .Error))}} has-inspector{{end}}">
+  <div class="operations-panel operations-table">{{template "partials/connection-directory-table" (dict "Rows" .Rows "Selected" .Selected.ID "Console" true)}}</div>
+  {{if and .Selected.ID (not (or .Form.ID .New .Error))}}{{template "partials/operations-inspector" .Selected}}{{end}}
+</div>
 <details id="connection-automation" class="connections-automation">
   <summary>{{icon "terminal"}}<span>{{t "admin.connections.automation_title"}}</span>{{icon "chevron-down" "connections-chevron"}}</summary>
   <div class="mt-3 space-y-2 text-sm">
@@ -85,5 +87,6 @@
     <p>{{t "admin.connections.automation_mcp"}} <code dir="ltr">list_connections</code></p>
   </div>
 </details>
+{{template "partials/operations-footer" .LatestCheck}}
 </div>
 {{end}}

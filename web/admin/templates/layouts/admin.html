@@ -2,7 +2,6 @@
 <html lang="{{locale}}" dir="{{dir}}">
 <head>
 {{template "head" .}}
-<link rel="stylesheet" href="{{asset "workspace-tools.css"}}">
 <script defer src="{{asset "workspace-tools.js"}}"></script>
 <script defer src="{{asset "row-menu.js"}}"></script>
 <script defer src="{{asset "webmcp.js"}}"></script>
@@ -10,16 +9,21 @@
 <script defer src="{{asset "shortcuts.js"}}"></script>
 <title>{{block "title" .}}{{t "core.app.name"}}{{end}} · {{t "core.app.name"}}</title>
 </head>
-<body class="admin-workspace min-h-screen bg-bg text-ink text-sm font-sans antialiased" hx-headers='{"X-CSRF-Token": "{{csrf}}"}' x-data="gpShell" @keydown.window="sidebarKey($event)" @resize.window="if (innerWidth >= 768) sidebarOpen = false" :class="sidebarOpen && 'overflow-hidden md:overflow-auto'">
+<body class="admin-workspace{{if operationsPath}} operations-workspace{{end}} min-h-screen bg-bg text-ink text-sm font-sans antialiased" hx-headers='{"X-CSRF-Token": "{{csrf}}"}' x-data="gpShell" @keydown.window="sidebarKey($event)" @resize.window="if (innerWidth >= 768) sidebarOpen = false" :class="sidebarOpen && 'overflow-hidden md:overflow-auto'">
 <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:start-2 focus:z-50 focus:bg-panel focus:border focus:border-line focus:rounded focus:px-3 focus:py-2">{{t "core.action.skip"}}</a>
 <div class="flex min-h-screen">
   {{template "partials/sidebar" .}}
   <div class="flex-1 min-w-0 flex flex-col" :inert="sidebarOpen">
     {{template "partials/topbar" .}}
     <main id="main" class="flex-1 p-3 md:p-4">
-      <div data-workspace-context-navigation>{{template "partials/navigation-tabs" .}}</div>
-      {{template "partials/flash" .}}
-      {{template "content" .}}
+      {{if eq path "/admin/settings/connections"}}
+      {{template "partials/operations-toolbar" .}}
+      {{else}}<div data-workspace-context-navigation>{{template "partials/navigation-tabs" .}}</div>{{end}}
+      <div id="admin-page">
+        {{template "partials/flash" .}}
+        {{template "content" .}}
+      </div>
+      {{if and operationsPath (ne path "/admin/settings/connections")}}{{template "partials/operations-footer" ""}}{{end}}
     </main>
   </div>
 </div>

@@ -3,10 +3,10 @@
 {{define "content"}}
 {{template "partials/page-header" (dict "Title" (t "admin.jobs.title"))}}
 <nav class="flex flex-wrap gap-1 mb-4" aria-label="{{t "admin.jobs.status"}}">
-  <a href="/admin/system/jobs" hx-get="/admin/system/jobs" hx-target="#main" hx-push-url="true" {{if eq .Status ""}}aria-current="page"{{end}}
-     class="h-8 px-3 inline-flex items-center rounded border {{if eq .Status ""}}border-line-strong bg-panel-2 font-medium{{else}}border-line bg-panel text-muted-foreground hover:text-ink{{end}}">{{t "admin.jobs.all"}}</a>
+  {{if eq .Status ""}}<span aria-current="true" class="h-8 px-3 inline-flex items-center rounded border border-line-strong bg-panel-2 font-medium">{{t "admin.jobs.all"}}</span>
+  {{else}}<a href="/admin/system/jobs" hx-get="/admin/system/jobs" hx-target="#admin-page" hx-push-url="true" class="h-8 px-3 inline-flex items-center rounded border border-line bg-panel text-muted-foreground hover:text-ink">{{t "admin.jobs.all"}}</a>{{end}}
   {{range .Statuses}}
-  <a href="/admin/system/jobs?status={{.}}" hx-get="/admin/system/jobs?status={{.}}" hx-target="#main" hx-push-url="true" {{if eq . $.Status}}aria-current="page"{{end}}
+  <a href="/admin/system/jobs?status={{.}}" hx-get="/admin/system/jobs?status={{.}}" hx-target="#admin-page" hx-push-url="true" {{if eq . $.Status}}aria-current="page"{{end}}
      class="h-8 px-3 inline-flex items-center rounded border {{if eq . $.Status}}border-line-strong bg-panel-2 font-medium{{else}}border-line bg-panel text-muted-foreground hover:text-ink{{end}}">{{t (printf "admin.jobs.status_%s" .)}}</a>
   {{end}}
 </nav>

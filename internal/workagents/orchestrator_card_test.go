@@ -101,8 +101,10 @@ func TestSidebarEmitsOrchestratorContainerWithPermission(t *testing.T) {
 	if !strings.Contains(body, `data-orchestrator-card`) || !strings.Contains(body, `hx-get="/admin/workagents/orchestrator-card" hx-trigger="load" hx-swap="innerHTML"`) {
 		t.Fatal("orchestrator card container missing", body)
 	}
-	if !strings.Contains(body, `href="/static/admin/orchestrator-card.css`) {
-		t.Fatal("card stylesheet link missing", body)
+	css := httptest.NewRecorder()
+	app.Handler.ServeHTTP(css, httptest.NewRequest("GET", "/static/admin/admin.css", nil).WithContext(adminCtx))
+	if css.Code != 200 || !strings.Contains(css.Body.String(), ".orchestrator-card") {
+		t.Fatal("card styles missing from the shared admin stylesheet", css.Code)
 	}
 	// Without workagents.read the htmx container must not be emitted at all.
 	roles, _ := kernel.Get[auth.RoleService](app.Deps, kernel.ServiceRoles)

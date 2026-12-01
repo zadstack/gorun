@@ -1,8 +1,6 @@
 {{/* Data: integrationsPage */}}
 {{define "title"}}{{t "admin.integrations.title"}}{{end}}
 {{define "content"}}
-<link rel="stylesheet" href="{{asset "connection-setup.css"}}">
-<link rel="stylesheet" href="{{asset "integrations.css"}}">
 <script src="{{asset "integrations.js"}}" defer></script>
 <script src="{{asset "connections-table.js"}}" defer></script>
 <script src="{{asset "settings-accordion.js"}}" defer></script>
@@ -24,7 +22,7 @@
 <details id="settings-connections" class="settings-panel" open>
   <summary>{{icon "link"}}<span>{{t "admin.connections.title"}}</span>{{icon "chevron-down" "settings-chevron"}}</summary>
   <div class="settings-panel-body space-y-4">
-    {{if .SectionAvailable "storage"}}{{template "partials/connection-directory-table" .Connections}}{{else}}<p role="alert">{{t "admin.integrations.section_unavailable"}}</p>{{end}}
+    {{if .SectionAvailable "storage"}}{{template "partials/connection-directory-table" (dict "Rows" .Connections "Selected" "" "Console" false)}}{{else}}<p role="alert">{{t "admin.integrations.section_unavailable"}}</p>{{end}}
     <div class="flex flex-wrap gap-4">
       {{if can "api_keys.manage"}}<a class="underline" href="/admin/agents/keys">{{t "connectiontable.keys_tab"}}</a>{{end}}
       <a class="underline" href="/admin/settings/ai">{{t "admin.settings.tab_ai"}}</a>

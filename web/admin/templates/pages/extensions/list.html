@@ -2,7 +2,6 @@
 {{define "title"}}{{t "ext.title"}}{{end}}
 {{define "ext_status"}}{{if eq . "active"}}<span class="inline-flex rounded-chip border border-green bg-green-soft text-green px-1.5 py-0.5 text-xs">{{t "ext.status.active"}}</span>{{else if eq . "error"}}<span class="inline-flex rounded-chip border border-red bg-red-soft text-red px-1.5 py-0.5 text-xs">{{t "ext.status.error"}}</span>{{else if eq . "disabled"}}<span class="inline-flex rounded-chip border border-line bg-panel-2 text-muted-foreground px-1.5 py-0.5 text-xs">{{t "ext.status.disabled"}}</span>{{else}}<span class="inline-flex rounded-chip border border-blue bg-blue-soft text-blue px-1.5 py-0.5 text-xs">{{t "ext.status.installed"}}</span>{{end}}{{end}}
 {{define "content"}}
-<link rel="stylesheet" href="{{asset "admin-contained.css"}}">
 <link rel="stylesheet" href="{{asset "extensions-directory.css"}}">
 <div class="admin-contained admin-extension-directory">
 <h1 class="text-[22px] font-bold">{{t "ext.title"}}</h1>
@@ -19,7 +18,7 @@
     {{with .Detail}}<p class="mt-2 text-xs">{{t "ext.install.detail"}}</p><pre class="mt-1 overflow-x-auto rounded bg-panel-dark text-panel-2 p-2 font-mono text-[11px] whitespace-pre-wrap break-all" dir="ltr">{{.}}</pre>{{end}}
   </div>
   {{end}}
-  <form hx-post="/admin/extensions/install" hx-encoding="multipart/form-data" hx-target="#main" hx-swap="innerHTML" class="flex flex-wrap items-center gap-2">
+  <form hx-post="/admin/extensions/install" hx-encoding="multipart/form-data" hx-target="#admin-page" hx-swap="innerHTML" class="flex flex-wrap items-center gap-2">
     <label for="ext-package" class="sr-only">{{t "ext.install.file"}}</label>
     <input id="ext-package" type="file" name="package" accept=".zip,application/zip" required
            class="text-sm file:me-2 file:h-9 file:px-3 file:rounded file:border file:border-line file:bg-panel file:text-ink hover:file:border-line-strong">
@@ -32,7 +31,7 @@
       {{range .Available}}
       <li class="py-2 flex flex-wrap items-center justify-between gap-2">
         <span><span class="font-medium">{{.DisplayName locale}}</span> <span class="font-mono text-xs text-muted-foreground" dir="ltr">{{.Slug}} · {{.Version}}</span></span>
-        <form method="post" action="/admin/extensions/install-dir" hx-post="/admin/extensions/install-dir" hx-target="#main" hx-swap="innerHTML">
+        <form method="post" action="/admin/extensions/install-dir" hx-post="/admin/extensions/install-dir" hx-target="#admin-page" hx-swap="innerHTML">
           <input type="hidden" name="_csrf" value="{{csrf}}">
           <input type="hidden" name="slug" value="{{.Slug}}">
           <button type="submit" class="h-8 px-3 rounded border border-line bg-panel hover:border-line-strong focus:outline-none focus:ring-[3px] focus:ring-blue-soft">{{t "ext.available.install"}}</button>

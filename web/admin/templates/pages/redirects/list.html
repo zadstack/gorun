@@ -44,7 +44,7 @@
       {{if .Errors}}<ul class="mt-1 list-disc ps-5 text-xs">{{range .Errors}}<li>{{if .Line}}<span class="font-mono">{{t "redirects.import.line" .Line}}</span>: {{end}}{{t .Key}}</li>{{end}}</ul>{{end}}
     </div>
     {{end}}
-    <form hx-post="/admin/redirects/import" hx-encoding="multipart/form-data" hx-target="#main" hx-swap="innerHTML" class="flex flex-wrap items-center gap-2">
+    <form hx-post="/admin/redirects/import" hx-encoding="multipart/form-data" hx-target="#admin-page" hx-swap="innerHTML" class="flex flex-wrap items-center gap-2">
       <label for="csv-file" class="sr-only">{{t "redirects.import.title"}}</label>
       <input id="csv-file" type="file" name="file" accept=".csv,text/csv" required class="text-sm file:me-2 file:h-9 file:px-3 file:rounded file:border file:border-line file:bg-panel file:text-ink hover:file:border-line-strong">
       <button type="submit" class="h-9 px-3 rounded border border-line bg-panel hover:border-line-strong inline-flex items-center gap-1.5 focus:outline-none focus:ring-[3px] focus:ring-blue-soft">{{icon "upload"}}{{t "redirects.import.submit"}}</button>

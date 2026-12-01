@@ -35,6 +35,7 @@ var (
 		"workagents.workspace": true,
 		"agents.audit":         true,
 		"settings.connections": true,
+		"settings.ai":          true,
 	}
 )
 

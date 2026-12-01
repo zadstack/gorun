@@ -1,7 +1,6 @@
 {{/* Data: webhooks.detailPage. .Secret is set only right after a rotation. */}}
 {{define "title"}}{{.Hook.Name}} · {{t "webhooks.title"}}{{end}}
 {{define "content"}}
-<link rel="stylesheet" href="{{asset "admin-contained.css"}}">
 <div class="admin-contained">
 <p class="mb-2"><a class="text-blue underline" href="/admin/webhooks">{{t "webhooks.back"}}</a></p>
 <h1 class="text-[22px] font-bold mb-1">{{.Hook.Name}}</h1>

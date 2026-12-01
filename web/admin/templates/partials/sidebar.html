@@ -1,8 +1,4 @@
 {{define "partials/sidebar"}}
-<link rel="stylesheet" href="{{asset "dashboard-pins.css"}}">
-<link rel="stylesheet" href="{{asset "sidebar-brand.css"}}">
-<link rel="stylesheet" href="{{asset "navigation-sections.css"}}">
-<link rel="stylesheet" href="{{asset "orchestrator-card.css"}}">
 <script defer src="{{asset "dashboard-pins.js"}}"></script>
 <script defer src="{{asset "sidebar-scroll.js"}}"></script>
 <div hidden data-dashboard-pin-config data-csrf="{{csrf}}" data-saving="{{t "dashboardpins.saving"}}" data-error="{{t "dashboardpins.error"}}" data-stale="{{t "dashboardpins.stale"}}" data-saved="{{t "dashboardpins.saved"}}" data-reload="{{t "dashboardpins.reload"}}" data-refreshed="{{t "quickaccess.refreshed"}}" data-add="{{t "dashboardpins.add"}}" data-remove="{{t "quickaccess.remove"}}"></div>
@@ -17,7 +13,9 @@
     {{template "partials/navigation-section-list" .}}
     <div data-sidebar-quick-access>{{template "partials/quick-access" .}}</div>
   </nav>
-  <div class="admin-sidebar-footer"><a href="/admin/navigation" class="admin-nav-link {{if active "/admin/navigation"}}is-active{{end}}" {{if active "/admin/navigation"}}aria-current="page"{{end}}>{{icon "sliders-horizontal"}}<span>{{t "auth.navigation.title"}}</span></a></div>
+  <div class="admin-sidebar-footer"><a href="/admin/navigation" class="admin-nav-link {{if active "/admin/navigation"}}is-active{{end}}" {{if active "/admin/navigation"}}aria-current="page"{{end}}>{{icon "sliders-horizontal"}}<span>{{t "auth.navigation.title"}}</span></a>
+    {{template "partials/navigation-settings" .}}
+  </div>
 </aside>
 <div x-show="sidebarOpen" x-cloak class="[&[x-cloak]]:hidden fixed inset-0 z-30 bg-[rgba(20,24,22,0.2)] md:hidden" @click="toggleSidebar()"></div>
 {{end}}
@@ -25,11 +23,19 @@
 {{define "partials/navigation-section-list"}}
 <ul class="space-y-0.5" data-navigation-sections>
 {{range navigationSections}}
-  <li data-navigation-section="{{.Key}}">
-    <a href="{{.Href}}" class="admin-nav-link {{if .Active}}is-active{{end}}" {{if .Active}}aria-current="true"{{end}}>
-      {{icon .Icon}}<span>{{t .LabelKey}}</span>
-    </a>
-  </li>
+  {{if ne .Key "settings"}}
+  <li data-navigation-section="{{.Key}}">{{template "partials/navigation-section-link" .}}</li>
+  {{end}}
 {{end}}
 </ul>
+{{end}}
+
+{{define "partials/navigation-settings"}}
+<div data-navigation-settings>{{range navigationSections}}{{if eq .Key "settings"}}<div data-navigation-section="{{.Key}}">{{template "partials/navigation-section-link" .}}</div>{{end}}{{end}}</div>
+{{end}}
+
+{{define "partials/navigation-section-link"}}
+<a href="{{.Href}}" class="admin-nav-link {{if .Active}}is-active{{end}}" {{if .Active}}aria-current="true"{{end}}>
+      {{icon .Icon}}<span>{{t .LabelKey}}</span>
+    </a>
 {{end}}

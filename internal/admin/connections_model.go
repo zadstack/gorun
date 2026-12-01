@@ -25,22 +25,30 @@ var errConnectionInvalid = errors.New("invalid connection")
 var errConnectionConflict = errors.New("connection changed")
 
 type connectionRecord struct {
-	ID           string `json:"id"`
-	Version      string `json:"version"`
-	Name         string `json:"name"`
-	Kind         string `json:"kind"`
-	Endpoint     string `json:"endpoint"`
-	Provider     string `json:"provider,omitempty"`
-	Model        string `json:"model,omitempty"`
-	Bucket       string `json:"bucket,omitempty"`
-	Region       string `json:"region,omitempty"`
-	Secret       string `json:"secret,omitempty"`
-	TestedAt     string `json:"tested_at,omitempty"`
-	TestStatus   string `json:"test_status,omitempty"`
-	TestCount    int    `json:"test_count,omitempty"`
-	TestProtocol string `json:"test_protocol,omitempty"`
-	TestVersion  string `json:"test_version,omitempty"`
-	TestIssue    string `json:"test_issue,omitempty"`
+	ID           string                `json:"id"`
+	Version      string                `json:"version"`
+	Name         string                `json:"name"`
+	Kind         string                `json:"kind"`
+	Endpoint     string                `json:"endpoint"`
+	Provider     string                `json:"provider,omitempty"`
+	Model        string                `json:"model,omitempty"`
+	Bucket       string                `json:"bucket,omitempty"`
+	Region       string                `json:"region,omitempty"`
+	Secret       string                `json:"secret,omitempty"`
+	TestedAt     string                `json:"tested_at,omitempty"`
+	TestStatus   string                `json:"test_status,omitempty"`
+	TestCount    int                   `json:"test_count,omitempty"`
+	TestProtocol string                `json:"test_protocol,omitempty"`
+	TestVersion  string                `json:"test_version,omitempty"`
+	TestIssue    string                `json:"test_issue,omitempty"`
+	TestHistory  []connectionTestEntry `json:"test_history,omitempty"`
+}
+
+type connectionTestEntry struct {
+	At         string `json:"at"`
+	Status     string `json:"status"`
+	Issue      string `json:"issue,omitempty"`
+	DurationMS int64  `json:"duration_ms,omitempty"`
 }
 
 type connectionSecrets struct {
@@ -50,8 +58,9 @@ type connectionSecrets struct {
 }
 
 type connectionProbeResult struct {
-	Count    int
-	Protocol string
+	DurationMS int64
+	Count      int
+	Protocol   string
 }
 
 func normalizeConnectionEndpoint(raw string) (string, error) {
@@ -137,6 +146,7 @@ func changedConnection(c connectionRecord) connectionRecord {
 	c.TestedAt = ""
 	c.TestStatus = ""
 	c.TestIssue = ""
+	c.TestHistory = nil
 	c.TestCount = 0
 	c.TestProtocol = ""
 	c.TestVersion = ""
@@ -155,6 +165,7 @@ func recordConnectionProbe(c connectionRecord, result connectionProbeResult, err
 		c.TestCount = 0
 		c.TestProtocol = ""
 	}
+	c.TestHistory = []connectionTestEntry{{At: c.TestedAt, Status: c.TestStatus, Issue: c.TestIssue, DurationMS: result.DurationMS}}
 	return c
 }
 func connectionMissing(err error) bool {

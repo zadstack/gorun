@@ -88,6 +88,24 @@ for (const addon of ['saas', 'membership']) {
         await page.screenshot({ path: testInfo.outputPath(`${addon}-${width}.png`), fullPage: true });
         page.off('pageerror', onError);
       }
+      if (fixture) {
+        await page.setViewportSize({ width: 320, height: 900 });
+        expect((await page.goto('/admin/saas'))?.status()).toBe(200);
+        await expect(page.locator('body.admin-workspace')).toBeVisible();
+        await expect(page.locator('#apps')).toContainText(fixture.name);
+        for (const view of ['apps', 'subscriptions', 'usage']) {
+          await page.locator(`.module-views a[href="#${view}"]`).click();
+          const section = page.locator(`#${view}`);
+          await expect(section).toBeVisible();
+          expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+          if (view !== 'apps') {
+            const table = section.getByRole('region');
+            await table.focus();
+            await expect(table).toBeFocused();
+            expect(await table.evaluate(el => el.scrollWidth)).toBeGreaterThan(320);
+          }
+        }
+      }
       const anonymous = await browser.newContext({ storageState: { cookies: [], origins: [] } });
       try {
         const response = await anonymous.request.get(path, { maxRedirects: 0 });

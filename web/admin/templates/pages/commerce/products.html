@@ -5,9 +5,9 @@
   <a href="/admin/commerce/products/new" class="h-9 px-4 inline-flex items-center gap-1.5 rounded bg-blue text-white font-medium hover:bg-blue-hover focus:outline-none focus:ring-[3px] focus:ring-blue-soft">{{icon "plus"}}<span>{{t "commerce.products.new"}}</span></a>
 </div>
 <p class="text-muted-foreground mb-4">{{t "commerce.products.intro"}}</p>
-<div class="rounded border border-line bg-panel overflow-x-auto">
-  {{if .Products}}
-  <table class="w-full">
+{{if .Products}}
+<div class="data-table-wrap commerce-table" tabindex="0" role="region" aria-label="{{t "commerce.products.title"}}">
+  <table class="data-table">
     <thead class="bg-panel-2"><tr>
       <th scope="col" class="px-3 py-2 text-start font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{{t "commerce.col.name"}}</th>
       <th scope="col" class="px-3 py-2 text-start font-mono text-[11px] uppercase tracking-wide text-muted-foreground">{{t "commerce.col.group"}}</th>
@@ -39,8 +39,8 @@
       {{end}}
     </tbody>
   </table>
-  {{else}}
+</div>
+{{else}}
   <p class="p-6 text-center text-muted-foreground">{{t "commerce.products.empty"}}</p>
   {{end}}
-</div>
 {{end}}

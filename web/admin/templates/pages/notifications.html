@@ -1,7 +1,6 @@
 {{/* Data: notifyData (internal/admin/notifications.go). */}}
 {{define "title"}}{{t "notifications.title"}}{{end}}
 {{define "content"}}
-<link rel="stylesheet" href="{{asset "account.css"}}">
 <div class="account-page notify-page" hx-disable>
 {{template "partials/page-header" (dict "Title" (t "notifications.title") "Subtitle" (t "notifications.subtitle"))}}
 <div class="section-head">

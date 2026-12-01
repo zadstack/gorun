@@ -450,6 +450,14 @@ Related: [STORAGE.md](STORAGE.md) (backup schedule / retain-N),
 
 ---
 
+## 0.31 upgrade notes
+
+GoRun 0.31 uses the existing database schema and configuration. Upgrade from
+0.30.x using the binary or container procedure above. Saved navigation
+preferences, connections and credentials are retained. The sidebar now links
+directly to Operations, with Settings at the bottom. Open Operations and a
+saved connection to verify the new navigation and check history after upgrading.
+
 ## 0.30 upgrade notes
 
 GoRun 0.30 requires no database migrations or new environment variables.

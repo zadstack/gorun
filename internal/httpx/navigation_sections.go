@@ -22,12 +22,12 @@ func navigationBucket(it NavItem) (string, string) {
 	switch it.ID {
 	case "dashboard":
 		return "home", "home"
-	case "canvases", "workagents.workspace":
+	case "canvases", "workagents.workspace", "workagents.design-reviews", "workagents.channels":
 		return "canvas", "canvas"
 	case "menus", "appearance.overview":
-		return "site", "site-pages"
+		return "content", "site-pages"
 	case "redirects", "settings.seo", "builder.readiness":
-		return "site", "site-search"
+		return "content", "site-search"
 	case "users", "roles":
 		return "settings", "team"
 	}
@@ -35,16 +35,18 @@ func navigationBucket(it NavItem) (string, string) {
 	case "content", "structure":
 		return "content", it.Group
 	case "appearance":
-		return "site", "site-design"
+		return "content", "site-design"
 	case "site":
-		return "site", "site-analytics"
+		return "content", "site-analytics"
 	case "agents":
 		return "canvas", "canvas"
 	case "inbox":
 		return "inbox", "inbox"
 	case "commerce":
 		return "commerce", "commerce"
-	case "settings", "integrations", "system":
+	case "system":
+		return "operations", "system"
+	case "settings", "integrations":
 		return "settings", it.Group
 	default:
 		if it.Group == "" {
@@ -78,19 +80,23 @@ func navigationLocation(items []NavItem, p string) (string, string) {
 	case p == "/admin/website" || strings.HasPrefix(p, "/admin/builder/"):
 		// Content editors can open the builder without settings.manage.
 		// Any authorized Website entry can anchor its contextual navigation.
+		preferred := "site-pages"
+		if p != "/admin/website" {
+			preferred = "site-design"
+		}
 		var first string
 		for _, it := range items {
-			if section, group := navigationBucket(it); section == "site" {
+			if section, group := navigationBucket(it); section == "content" && strings.HasPrefix(group, "site-") {
 				if first == "" {
 					first = group
 				}
-				if strings.HasPrefix(p, "/admin/builder/") && group == "site-design" {
+				if group == preferred {
 					return section, group
 				}
 			}
 		}
 		if first != "" {
-			return "site", first
+			return "content", first
 		}
 	case p == "/admin/settings/mail" || p == "/admin/settings/ai":
 		alias = "settings"
@@ -106,11 +112,11 @@ func navigationSections(groups []NavGroup, authorized []NavItem, p string, prefe
 	defs := []NavigationSection{
 		{Key: "home", LabelKey: "core.nav.section.home", Icon: "layout-dashboard"},
 		{Key: "content", LabelKey: "core.nav.section.content", Icon: "files"},
-		{Key: "site", LabelKey: "core.nav.section.site", Icon: "panels-top-left"},
-		{Key: "canvas", LabelKey: "core.nav.section.canvas", Icon: "bot"},
 		{Key: "inbox", LabelKey: "core.nav.section.inbox", Icon: "inbox"},
-		{Key: "settings", LabelKey: "core.nav.section.settings", Icon: "settings"},
 		{Key: "commerce", LabelKey: "core.nav.section.commerce", Icon: "shopping-bag"},
+		{Key: "canvas", LabelKey: "core.nav.section.canvas", Icon: "bot"},
+		{Key: "operations", LabelKey: "core.nav.group.system", Icon: "activity"},
+		{Key: "settings", LabelKey: "core.nav.section.settings", Icon: "settings"},
 	}
 	activeSection, activeGroup := navigationLocation(authorized, p)
 	rank := map[string]int{}
@@ -134,7 +140,7 @@ func navigationSections(groups []NavGroup, authorized []NavItem, p string, prefe
 				// such as General settings) wins: otherwise "Settings" opened
 				// whichever settings page sorted first, e.g. Analytics. A user who
 				// arranged their navigation keeps their own first page.
-				if sec.Href == "" || (len(preferred) == 0 && it.ID == section) {
+				if sec.Href == "" || (len(preferred) == 0 && (it.ID == section || section == "operations" && it.ID == "system.operations")) {
 					sec.Href = it.Href
 				}
 				if r, ok := rank[it.Group]; ok {
@@ -146,7 +152,7 @@ func navigationSections(groups []NavGroup, authorized []NavItem, p string, prefe
 				if j < 0 {
 					label := "core.nav.group." + tab
 					switch tab {
-					case "site", "canvas", "inbox", "commerce", "home":
+					case "canvas", "inbox", "commerce", "home":
 						label = sec.LabelKey
 					case "team":
 						label = "core.nav.section.team"
@@ -157,7 +163,11 @@ func navigationSections(groups []NavGroup, authorized []NavItem, p string, prefe
 							label = "core.nav.group." + strings.TrimPrefix(tab, "module:")
 						}
 					}
-					sec.Groups = append(sec.Groups, NavigationTabGroup{Key: tab, LabelKey: label, Href: it.Href, Active: sec.Active && tab == activeGroup})
+					href := it.Href
+					if tab == "site-pages" {
+						href = "/admin/website"
+					}
+					sec.Groups = append(sec.Groups, NavigationTabGroup{Key: tab, LabelKey: label, Href: href, Active: sec.Active && tab == activeGroup})
 					j = len(sec.Groups) - 1
 				}
 				sec.Groups[j].Items = append(sec.Groups[j].Items, it)
@@ -167,9 +177,6 @@ func navigationSections(groups []NavGroup, authorized []NavItem, p string, prefe
 	var out []NavigationSection
 	for _, sec := range defs {
 		if len(sec.Groups) > 0 {
-			if sec.Key == "site" {
-				sec.Href = "/admin/website"
-			}
 			if sec.Key == "commerce" && len(sec.Groups) == 1 && len(sec.Groups[0].Items) == 1 && sec.Groups[0].Items[0].ID == "saas" {
 				sec.LabelKey = "saas.nav"
 				sec.Icon = "boxes"

@@ -1,4 +1,5 @@
 {{define "partials/connection-directory-table"}}
+{{$rows := .Rows}}
 <section data-connections-table aria-labelledby="connection-list-heading">
 <h2 class="sr-only" id="connection-list-heading">{{t "connectionmetricool.profiles"}}</h2>
 <div data-connection-filters hidden>
@@ -6,13 +7,13 @@
     <label class="connections-search"><span class="sr-only">{{t "connectiontable.search"}}</span>{{icon "search"}}<input type="search" dir="auto" data-connection-search placeholder="{{t "connectiontable.search"}}"></label>
     <label>{{t "admin.connections.kind"}}<select data-connection-type><option value="">{{t "connectiontable.all_types"}}</option><option value="ai">{{t "connectiontable.type_ai"}}</option><option value="mcp">MCP</option><option value="s3">{{t "connectiontable.type_s3"}}</option></select></label>
   </div>
-  <span class="sr-only" role="status">{{t "connectiontable.matches"}} <span data-connection-count>{{len .}} / {{len .}}</span></span>
+  <span class="sr-only" role="status">{{t "connectiontable.matches"}} <span data-connection-count>{{len $rows}} / {{len $rows}}</span></span>
 </div>
 <p class="sr-only" id="connections-status-help">{{t "connectiontable.honest_status"}}</p>
 <div class="connections-table-scroll" role="region" aria-labelledby="connection-list-heading" tabindex="0"><table id="connections-directory-table" aria-describedby="connections-status-help"><caption class="sr-only">{{t "connectiontable.caption"}}</caption><thead><tr>
 <th scope="col">{{t "admin.connections.name"}}</th>
 <th scope="col">{{t "admin.connections.kind"}}</th>
-<th scope="col">{{t "connectiontable.credentials"}}</th>
+<th scope="col">{{if .Console}}{{t "admin.operations.duration"}} / {{end}}{{t "connectiontable.credentials"}}</th>
 <th scope="col">{{t "connectiontable.status"}}</th>
 <th scope="col" data-connection-cell="host" hidden>{{t "connectiontable.host"}}</th>
 <th scope="col" data-connection-cell="model" hidden>{{t "connectiontable.target"}}</th>
@@ -22,12 +23,12 @@
 <th scope="col" data-connection-cell="identity" hidden>{{t "connectiontable.identity"}}</th>
 <th scope="col" aria-label="{{t "connectiontable.actions"}}"></th>
 </tr></thead><tbody>
-{{range .}}
+{{range $rows}}
 {{$target := printf "/admin/settings/connections?edit=%s#connection-editor" .ID}}
-<tr data-connection-id="{{.ID}}" data-kind="{{.Kind}}" data-status="{{if eq .TestStatus "pass"}}pass{{else if eq .TestStatus "fail"}}fail{{else}}untested{{end}}" data-search="{{.Name}} {{.Kind}} {{.Host}} {{.Provider}} {{.Model}} {{.Bucket}} {{.Region}} {{.ID}} {{.Version}}">
-  <th scope="row"><span class="connection-name">{{if eq .Kind "ai"}}{{icon "sparkles"}}{{else if eq .Kind "s3"}}{{icon "hard-drive"}}{{else}}{{icon "link"}}{{end}}<bdi>{{.Name}}</bdi><span class="connection-name-lamp" role="img" aria-label="{{if eq .TestStatus "pass"}}{{t "connectiontable.result_pass"}}{{else if eq .TestStatus "fail"}}{{t "connectiontable.result_fail"}}{{else}}{{t "connectiontable.untested"}}{{end}}">{{template "partials/connection-test-lamp" .TestStatus}}</span></span></th>
+<tr data-connection-id="{{.ID}}"{{if eq $.Selected .ID}} data-inspected{{end}} data-kind="{{.Kind}}" data-status="{{if eq .TestStatus "pass"}}pass{{else if eq .TestStatus "fail"}}fail{{else}}untested{{end}}" data-search="{{.Name}} {{.Kind}} {{.Host}} {{.Provider}} {{.Model}} {{.Bucket}} {{.Region}} {{.ID}} {{.Version}}">
+  <th scope="row"><span class="connection-name">{{if eq .Kind "ai"}}{{icon "sparkles"}}{{else if eq .Kind "s3"}}{{icon "hard-drive"}}{{else}}{{icon "link"}}{{end}}{{if $.Console}}<a class="operations-inspect-link" href="/admin/settings/connections?inspect={{.ID}}#operations-detail" {{if eq $.Selected .ID}}aria-current="true"{{end}}><bdi>{{.Name}}</bdi></a>{{else}}<bdi>{{.Name}}</bdi>{{end}}<span class="connection-name-lamp" role="img" aria-label="{{if eq .TestStatus "pass"}}{{t "connectiontable.result_pass"}}{{else if eq .TestStatus "fail"}}{{t "connectiontable.result_fail"}}{{else}}{{t "connectiontable.untested"}}{{end}}">{{template "partials/connection-test-lamp" .TestStatus}}</span></span></th>
   <td><span class="connections-type">{{if eq .Kind "ai"}}{{t "connectiontable.type_ai"}}{{else if eq .Kind "s3"}}{{t "connectiontable.type_s3"}}{{else}}MCP{{end}}</span></td>
-  <td><span class="connection-key-state {{if .SecretSet}}is-saved{{end}}" title="{{if .SecretSet}}{{t "connectiontable.auth_saved"}}{{else}}{{t "connectiontable.honest_status"}}{{end}}">{{if .SecretSet}}{{t "connectiontable.key_saved"}}{{else}}{{t "connectiontable.auth_absent"}}{{end}}</span></td>
+  <td>{{if and $.Console .DurationMS}}<bdi class="connection-verdict-date">{{.DurationMS}} ms</bdi>{{end}}<span class="connection-key-state {{if .SecretSet}}is-saved{{end}}" title="{{if .SecretSet}}{{t "connectiontable.auth_saved"}}{{else}}{{t "connectiontable.honest_status"}}{{end}}">{{if .SecretSet}}{{t "connectiontable.key_saved"}}{{else}}{{t "connectiontable.auth_absent"}}{{end}}</span></td>
   <td data-test-status="{{.TestStatus}}">{{template "partials/connection-test-lamp" .TestStatus}}{{if eq .TestStatus "pass"}}<strong title="{{t "connectiontable.passed"}}">{{t "connectiontable.result_pass"}}</strong>{{else if eq .TestStatus "fail"}}<strong title="{{t "connectiontable.failed"}}">{{t "connectiontable.result_fail"}}</strong>{{else}}<span class="connection-key-state">{{t "admin.connectionworkflow.needs_test"}}</span>{{end}}{{with .TestedAt}}<span class="connection-verdict-date">{{datetime .}}</span>{{end}}</td>
   <td data-connection-cell="host" hidden><bdi class="connections-host" title="{{.Host}}">{{if .Host}}{{.Host}}{{else}}—{{end}}</bdi></td>
   <td data-connection-cell="model" hidden><bdi>{{if eq .Kind "ai"}}{{.Model}}{{else if eq .Kind "s3"}}{{.Bucket}}{{else}}—{{end}}</bdi></td>

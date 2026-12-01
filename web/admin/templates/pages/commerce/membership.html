@@ -1,0 +1,64 @@
+{{define "title"}}{{t "membership.nav"}}{{end}}
+{{define "content"}}
+{{template "partials/page-header" (dict "Title" (t "membership.nav") "Subtitle" (t "membership.intro") "Secondary" "/membership" "SecondaryLabel" (t "membership.personal"))}}
+
+<div class="settings-accordion">
+  {{range .Grants}}
+  <details class="settings-panel">
+    <summary class="flex-wrap">
+      <span class="min-w-0">
+        <strong class="block break-words" dir="auto">{{.PlanID}}</strong>
+        <bdi class="block break-all text-xs font-normal text-muted-foreground">{{.OwnerID}}</bdi>
+      </span>
+      <span class="settings-panel-status">
+        {{if .PeriodEnd}}<time class="me-2 text-muted-foreground" dir="ltr" datetime="{{.PeriodEnd}}">{{.PeriodEnd}}</time>{{end}}
+        {{t (printf "membership.status.%s" .EffectiveStatus)}}
+      </span>
+      {{icon "chevron-down" "settings-chevron"}}
+    </summary>
+    <form method="post" action="/admin/membership/grants" class="settings-panel-body grid gap-3">
+      <input type="hidden" name="_csrf" value="{{csrf}}">
+      <input type="hidden" name="id" value="{{.ID}}">
+      <input type="hidden" name="owner_id" value="{{.OwnerID}}">
+      <input type="hidden" name="expected_version" value="{{.Version}}">
+      <div class="field-row">
+        <label class="field grid">
+          <span class="field-label">{{t "membership.plan"}}</span>
+          <input name="plan_id" value="{{.PlanID}}" dir="auto" required>
+        </label>
+        <label class="field grid">
+          <span class="field-label">{{t "membership.recorded_status"}}</span>
+          <select name="status">
+            {{$current := .Status}}
+            {{range $.Statuses}}
+              <option value="{{.}}" {{if eq . $current}}selected{{end}}>{{t (printf "membership.status.%s" .)}}</option>
+            {{end}}
+          </select>
+        </label>
+      </div>
+      <div class="field-row">
+        <label class="field grid">
+          <span class="field-label">{{t "membership.period_start"}}</span>
+          <input name="period_start" value="{{.PeriodStart}}" dir="ltr">
+        </label>
+        <label class="field grid">
+          <span class="field-label">{{t "membership.period_end"}}</span>
+          <input name="period_end" value="{{.PeriodEnd}}" dir="ltr">
+        </label>
+        <label class="field grid">
+          <span class="field-label">{{t "membership.grace_until"}}</span>
+          <input name="grace_until" value="{{.GraceUntil}}" dir="ltr">
+        </label>
+      </div>
+      <label class="flex items-center gap-2">
+        <input type="checkbox" name="cancel_at_period_end" {{if .CancelAtPeriodEnd}}checked{{end}}>
+        {{t "membership.cancel_at_period_end"}}
+      </label>
+      <div class="settings-form-actions"><button class="btn btn-primary" type="submit">{{t "core.action.save"}}</button></div>
+    </form>
+  </details>
+  {{else}}
+  <p class="settings-panel settings-panel-body text-muted-foreground">{{t "membership.empty"}}</p>
+  {{end}}
+</div>
+{{end}}

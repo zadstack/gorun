@@ -5,6 +5,28 @@ All notable changes to GoRun are recorded here. The format follows
 
 ## [Unreleased]
 
+## [0.31.0] - 2026-12-01
+
+### Upgrade notes
+
+- Upgrade from 0.30.x with `gorun upgrade` or the container image runbook. Existing settings and saved connections carry forward. See [the upgrade notes](docs/UPGRADE.md#031-upgrade-notes).
+
+### Added
+
+- The Operations center brings stopped jobs, eligible retries and recent application errors together.
+- Saved connections have a split view with a detail panel, recent check results and a retest action.
+
+### Changed
+
+- The admin groups content and website tools together, gives Operations its own section and anchors Settings at the bottom of the sidebar.
+- Membership management now uses the shared admin shell, and settings and workspace pages share compact controls, tabs and panels.
+
+### Fixed
+
+- Commerce and SaaS tables keep long values within the page and give keyboard users access to horizontally scrolling tables.
+- In-place actions preserve contextual navigation and the Operations footer.
+- The commerce setup checklist reports credential readiness and sources for the selected Stripe mode.
+
 ## [0.30.0] - 2026-12-01
 
 ### Upgrade notes
@@ -1598,7 +1620,8 @@ linux and darwin (amd64, arm64) with checksums.
 - Hosting-platform add-ons, brand themes and the commands that served them (`tenant-init`,
   `addon-install`, `page-catalog`) are no longer part of the core.
 
-[Unreleased]: https://github.com/zadstack/gorun/compare/v0.30.0...HEAD
+[Unreleased]: https://github.com/zadstack/gorun/compare/v0.31.0...HEAD
+[0.31.0]: https://github.com/zadstack/gorun/compare/v0.30.0...v0.31.0
 [0.30.0]: https://github.com/zadstack/gorun/compare/v0.29.0...v0.30.0
 [0.29.0]: https://github.com/zadstack/gorun/compare/v0.28.2...v0.29.0
 [0.28.2]: https://github.com/zadstack/gorun/compare/v0.28.1...v0.28.2

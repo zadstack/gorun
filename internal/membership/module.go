@@ -5,6 +5,10 @@ import (
 	"database/sql"
 	"embed"
 	"errors"
+	"html/template"
+	"io/fs"
+	"net/http"
+
 	"github.com/go-chi/chi/v5"
 	"github.com/zadstack/gorun/internal/api"
 	"github.com/zadstack/gorun/internal/auth"
@@ -12,9 +16,6 @@ import (
 	"github.com/zadstack/gorun/internal/httpx"
 	"github.com/zadstack/gorun/internal/kernel"
 	"github.com/zadstack/gorun/internal/theme"
-	"html/template"
-	"io/fs"
-	"net/http"
 )
 
 //go:embed migrations/*.sql catalog/*.json
@@ -104,50 +105,61 @@ func (m *Module) Register(d *kernel.Deps) error {
 	update := api.Op("PUT", "/v1/membership/grants/{id}", "Update membership with expected version and immutable owner", []string{"membership"}, []string{PermManage}, GrantInput{}, Grant{}, save)
 	update.Params = []kernel.APIParam{{Name: "id", In: "path", Required: true, Type: "string"}}
 	d.API.Add(update)
-	page := func(all bool) http.HandlerFunc {
-		return func(w http.ResponseWriter, r *http.Request) {
-			w.Header().Set("Cache-Control", "private, no-store")
-			_, commerceOn := kernel.Get[any](d, kernel.ServiceCommerce)
-			_, saasOn := kernel.Get[any](d, "saas")
-			_, workAgentsOn := kernel.Get[any](d, "workagents")
-			if actor(r.Context()) == "" {
-				if !commerceOn {
-					httpx.AccountSignInUnavailable(w, r)
-					return
-				}
-				http.Redirect(w, r, "/account?next=/membership", 303)
+	d.Router.Public.Get("/membership", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		_, commerceOn := kernel.Get[any](d, kernel.ServiceCommerce)
+		_, saasOn := kernel.Get[any](d, "saas")
+		_, workAgentsOn := kernel.Get[any](d, "workagents")
+		if actor(r.Context()) == "" {
+			if !commerceOn {
+				httpx.AccountSignInUnavailable(w, r)
 				return
 			}
-			o, e := s.Overview(r.Context(), all)
-			if e != nil {
-				fail(w, r, e)
-				return
-			}
-			subs, e := s.Submissions(r.Context())
-			if e != nil {
-				fail(w, r, e)
-				return
-			}
-			w.Header().Set("Content-Type", "text/html; charset=utf-8")
-			identity := theme.StandaloneIdentityFor(r.Context(), d)
-			_ = pageTemplate.Execute(w, struct {
-				Data        Overview
-				Manage      bool
-				CSRF        string
-				Submissions []Submission
-				CanSubmit   bool
-				Commerce    bool
-				SaaS        bool
-				WorkAgents  bool
-				Identity    theme.StandaloneIdentity
-				IdentityCSS template.CSS
-				Nonce       string
-			}{o, all, auth.CSRFToken(r.Context()), subs, auth.Can(r.Context(), "membership.submit"), commerceOn, saasOn, workAgentsOn, identity, template.CSS(identity.CSS), httpx.Nonce(r.Context())})
+			http.Redirect(w, r, "/account?next=/membership", 303)
+			return
 		}
+		o, e := s.Overview(r.Context(), false)
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		subs, e := s.Submissions(r.Context())
+		if e != nil {
+			fail(w, r, e)
+			return
+		}
+		w.Header().Set("Content-Type", "text/html; charset=utf-8")
+		identity := theme.StandaloneIdentityFor(r.Context(), d)
+		_ = pageTemplate.Execute(w, struct {
+			Data        Overview
+			CSRF        string
+			Submissions []Submission
+			CanSubmit   bool
+			Commerce    bool
+			SaaS        bool
+			WorkAgents  bool
+			Identity    theme.StandaloneIdentity
+			IdentityCSS template.CSS
+			Nonce       string
+		}{o, auth.CSRFToken(r.Context()), subs, auth.Can(r.Context(), "membership.submit"), commerceOn, saasOn, workAgentsOn, identity, template.CSS(identity.CSS), httpx.Nonce(r.Context())})
+	})
+	tpl, ok := kernel.Get[*httpx.Templates](d, kernel.ServiceAdminTemplates)
+	if !ok {
+		return errors.New("membership: admin templates not registered")
 	}
-	d.Router.Public.Get("/membership", page(false))
 	admin := d.Router.Admin.With(auth.RequirePerm(PermManage), auth.CSRFMiddleware())
-	admin.Get("/membership", page(true))
+	admin.Get("/membership", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Cache-Control", "private, no-store")
+		o, err := s.Overview(r.Context(), true)
+		if err != nil {
+			fail(w, r, err)
+			return
+		}
+		tpl.Render(w, r, "pages/commerce/membership.html", struct {
+			Overview
+			Statuses []string
+		}{o, grantStatuses})
+	})
 	admin.Post("/membership/grants", func(w http.ResponseWriter, r *http.Request) {
 		r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
 		if e := r.ParseForm(); e != nil {
@@ -181,4 +193,4 @@ func fail(w http.ResponseWriter, r *http.Request, e error) {
 	}
 }
 
-var pageTemplate = template.Must(template.New("membership").Parse(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>العضوية</title><link rel="stylesheet" href="/membership/assets.css">{{range .Identity.FontStylesheets}}<link rel="stylesheet" href="{{.}}">{{end}}<style nonce="{{.Nonce}}" data-gorun-standalone-identity>{{.IdentityCSS}}</style>{{if .Manage}}<link rel="stylesheet" href="/static/admin/zad-font.css"><link rel="stylesheet" href="/static/admin/admin.css"><link rel="stylesheet" href="/static/admin/admin-standalone.css">{{end}}</head><body><main><nav><a href="/">الموقع</a>{{if .WorkAgents}} · <a href="/agents">الإيجنتس</a>{{end}}{{if .Commerce}} · <a href="/account">حسابي</a> · <a href="/shop">المتجر</a>{{end}}{{if .SaaS}} · <a href="/saas">تطبيقاتي</a>{{end}}{{if .Manage}} · <a href="/admin">الإدارة</a>{{end}}</nav><h1>العضويات والحصص</h1><p>تظهر الحالة الفعلية حسب مدة العضوية وفترة السماح. لا يوجد تجديد أو خصم مالي تلقائي. الإلغاء يوقف التجديد؛ التعليق يوقف الوصول فورًا.</p>{{range .Data.Grants}}<article><h2>{{.PlanID}}</h2><p>الحالة: {{.EffectiveStatus}} · الحالة المسجلة: {{.Status}}</p><p>من {{.PeriodStart}} إلى {{.PeriodEnd}} · السماح حتى {{.GraceUntil}}</p>{{if .CancelAtPeriodEnd}}<p>التجديد ملغي في نهاية المدة.</p>{{end}}{{if $.Manage}}<details><summary>إدارة العضوية · {{.OwnerID}}</summary><form method="post" action="/admin/membership/grants"><input type="hidden" name="_csrf" value="{{$.CSRF}}"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="owner_id" value="{{.OwnerID}}"><input type="hidden" name="expected_version" value="{{.Version}}"><label>الخطة<input name="plan_id" value="{{.PlanID}}" required></label><label>الحالة<select name="status"><option value="{{.Status}}">{{.Status}}</option><option>active</option><option>pending-renewal</option><option>cancelled</option><option>expired</option><option>suspended</option></select></label><label>بداية المدة UTC<input name="period_start" value="{{.PeriodStart}}"></label><label>نهاية المدة UTC<input name="period_end" value="{{.PeriodEnd}}"></label><label>نهاية السماح UTC<input name="grace_until" value="{{.GraceUntil}}"></label><label><input type="checkbox" name="cancel_at_period_end" {{if .CancelAtPeriodEnd}}checked{{end}}>إيقاف التجديد</label><button>حفظ</button></form></details>{{end}}</article>{{else}}<p>لا توجد عضوية مدفوعة؛ تُطبّق حدود الحساب المجاني.</p>{{end}}{{if .CanSubmit}}{{if .Data.Quotas}}<h2>إرسال محتوى للمراجعة</h2><form method="post" action="/membership/submissions"><input type="hidden" name="_csrf" value="{{.CSRF}}"><label>النوع<select name="type" required>{{range .Data.Quotas}}<option value="{{.Type}}">{{.Type}}</option>{{end}}</select></label><label>العنوان<input name="title" required maxlength="500"></label><label>التفاصيل<textarea name="body" rows="6" maxlength="131072" required></textarea></label><button>إرسال للمراجعة</button></form><p>يُحفظ بحسابك وحالة انتظار المراجعة؛ لا يُنشر تلقائيًا.</p>{{else}}<p role="status">إرسال المساهمات غير مهيأ بعد. تواصل مع مسؤول الموقع لتحديد أنواع المحتوى المتاحة.</p>{{end}}{{end}}<h2>مساهماتي</h2>{{range .Submissions}}<details id="submission-{{.ID}}"><summary><a href="#submission-{{.ID}}">{{.Title}}</a> · {{.Type}} · {{.Status}}</summary><pre>{{.Body}}</pre></details>{{else}}<p>لا توجد مساهمات لهذا الحساب.</p>{{end}}<h2>حصص حسابك</h2><table><thead><tr><th>نوع المحتوى</th><th>الاستخدام</th><th>الحد</th></tr></thead><tbody>{{range .Data.Quotas}}<tr><td>{{.Type}}</td><td>{{.Used}}</td><td>{{if .Unlimited}}غير محدود بصلاحية صريحة{{else}}{{.Limit}}{{end}}</td></tr>{{end}}</tbody></table><p>تشمل الحصة جميع الحالات ما عدا المحذوفات. يبقى تعديل المحتوى الموجود متاحًا عند بلوغ الحصة.</p></main></body></html>`))
+var pageTemplate = template.Must(template.New("membership").Parse(`<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>العضوية</title><link rel="stylesheet" href="/membership/assets.css">{{range .Identity.FontStylesheets}}<link rel="stylesheet" href="{{.}}">{{end}}<style nonce="{{.Nonce}}" data-gorun-standalone-identity>{{.IdentityCSS}}</style></head><body><main><nav><a href="/">الموقع</a>{{if .WorkAgents}} · <a href="/agents">الإيجنتس</a>{{end}}{{if .Commerce}} · <a href="/account">حسابي</a> · <a href="/shop">المتجر</a>{{end}}{{if .SaaS}} · <a href="/saas">تطبيقاتي</a>{{end}}</nav><h1>العضويات والحصص</h1><p>تظهر الحالة الفعلية حسب مدة العضوية وفترة السماح. لا يوجد تجديد أو خصم مالي تلقائي. الإلغاء يوقف التجديد؛ التعليق يوقف الوصول فورًا.</p>{{range .Data.Grants}}<article><h2>{{.PlanID}}</h2><p>الحالة: {{.EffectiveStatus}} · الحالة المسجلة: {{.Status}}</p><p>من {{.PeriodStart}} إلى {{.PeriodEnd}} · السماح حتى {{.GraceUntil}}</p>{{if .CancelAtPeriodEnd}}<p>التجديد ملغي في نهاية المدة.</p>{{end}}</article>{{else}}<p>لا توجد عضوية مدفوعة؛ تُطبّق حدود الحساب المجاني.</p>{{end}}{{if .CanSubmit}}{{if .Data.Quotas}}<h2>إرسال محتوى للمراجعة</h2><form method="post" action="/membership/submissions"><input type="hidden" name="_csrf" value="{{.CSRF}}"><label>النوع<select name="type" required>{{range .Data.Quotas}}<option value="{{.Type}}">{{.Type}}</option>{{end}}</select></label><label>العنوان<input name="title" required maxlength="500"></label><label>التفاصيل<textarea name="body" rows="6" maxlength="131072" required></textarea></label><button>إرسال للمراجعة</button></form><p>يُحفظ بحسابك وحالة انتظار المراجعة؛ لا يُنشر تلقائيًا.</p>{{else}}<p role="status">إرسال المساهمات غير مهيأ بعد. تواصل مع مسؤول الموقع لتحديد أنواع المحتوى المتاحة.</p>{{end}}{{end}}<h2>مساهماتي</h2>{{range .Submissions}}<details id="submission-{{.ID}}"><summary><a href="#submission-{{.ID}}">{{.Title}}</a> · {{.Type}} · {{.Status}}</summary><pre>{{.Body}}</pre></details>{{else}}<p>لا توجد مساهمات لهذا الحساب.</p>{{end}}<h2>حصص حسابك</h2><table><thead><tr><th>نوع المحتوى</th><th>الاستخدام</th><th>الحد</th></tr></thead><tbody>{{range .Data.Quotas}}<tr><td>{{.Type}}</td><td>{{.Used}}</td><td>{{if .Unlimited}}غير محدود بصلاحية صريحة{{else}}{{.Limit}}{{end}}</td></tr>{{end}}</tbody></table><p>تشمل الحصة جميع الحالات ما عدا المحذوفات. يبقى تعديل المحتوى الموجود متاحًا عند بلوغ الحصة.</p></main></body></html>`))

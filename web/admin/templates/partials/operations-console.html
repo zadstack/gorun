@@ -1,0 +1,73 @@
+{{define "partials/operations-toolbar"}}
+<div class="operations-toolbar">
+  <nav aria-label="{{t "admin.operations.title"}}">
+    {{if can "system.health"}}
+      <a href="/admin/system/operations" {{if eq path "/admin/system/operations"}}aria-current="page"{{end}}>{{icon "triangle-alert"}}{{t "admin.operations.attention"}}</a>
+      <a href="/admin/system/health" {{if eq path "/admin/system/health"}}aria-current="page"{{end}}>{{icon "activity"}}{{t "admin.nav.health"}}</a>
+      <a href="/admin/system/jobs" {{if eq path "/admin/system/jobs"}}aria-current="page"{{end}}>{{icon "list-checks"}}{{t "admin.nav.jobs"}}</a>
+      {{if index workspaceTools.NavigationURLs "/admin/system/errors"}}<a href="/admin/system/errors" {{if eq path "/admin/system/errors"}}aria-current="page"{{end}}>{{icon "circle-alert"}}{{t "errorinventory.title"}}</a>{{end}}
+    {{end}}
+    {{if can "settings.manage"}}<a href="/admin/settings/connections" {{if eq path "/admin/settings/connections"}}aria-current="page"{{end}}>{{icon "link"}}{{t "admin.connections.title"}}</a>{{end}}
+    {{if can "system.backup"}}<a href="/admin/system/backups">{{icon "archive"}}{{t "admin.nav.backups"}}</a>{{end}}
+  </nav>
+  {{if eq path "/admin/settings/connections"}}
+  <details class="operations-context">
+    <summary aria-label="{{t "core.nav.main"}}">{{icon "ellipsis"}}</summary>
+    <div data-workspace-context-navigation>{{template "partials/navigation-tabs" .}}</div>
+  </details>
+  <div class="operations-view" role="group" aria-label="{{t "content.ux.view"}}">
+    <a href="/admin/settings/connections?view=split" {{if not .TableOnly}}aria-current="true"{{end}} title="{{t "admin.operations.split"}}" aria-label="{{t "admin.operations.split"}}">{{icon "panels-top-left"}}</a>
+    <a href="/admin/settings/connections?view=table" {{if .TableOnly}}aria-current="true"{{end}} title="{{t "admin.operations.table"}}" aria-label="{{t "admin.operations.table"}}">{{icon "table-2"}}</a>
+  </div>
+  {{end}}
+</div>
+{{end}}
+
+{{define "partials/operations-inspector"}}
+<section class="operations-panel operations-detail" id="operations-detail" aria-labelledby="operations-detail-heading">
+  <header>
+    <div>
+      <h2 id="operations-detail-heading"><bdi>{{.Name}}</bdi></h2>
+      <p>{{t "admin.operations.inspect"}} · <bdi>{{.Host}}</bdi></p>
+    </div>
+    <a class="btn btn-secondary" href="/admin/settings/connections?view=table" aria-label="{{t "core.action.close"}}">{{icon "x"}}</a>
+  </header>
+  <div class="connection-verdict" data-result="{{.TestStatus}}">
+    <p>{{template "partials/operations-test-status" .TestStatus}}</p>
+    {{if eq .TestStatus "fail"}}<p>{{if .TestIssue}}{{t (printf "admin.connectionworkflow.issue.%s" .TestIssue)}}{{else}}{{t "admin.connectionworkflow.issue.response"}}{{end}}</p>{{end}}
+    {{with .TestedAt}}<p>{{t "admin.operations.last_check"}} · {{datetime .}}</p>{{end}}
+  </div>
+  <div class="operations-actions">
+    <form method="post" action="/admin/settings/connections/{{.ID}}/test">
+      <input type="hidden" name="_csrf" value="{{csrf}}">
+      <input type="hidden" name="version" value="{{.Version}}">
+      <input type="hidden" name="inspect" value="1">
+      <button class="btn btn-primary" type="submit">{{icon "rotate-ccw"}}{{if .TestedAt}}{{t "admin.operations.retest"}}{{else}}{{t "admin.connections.test"}}{{end}}</button>
+    </form>
+    <a class="btn btn-secondary" href="/admin/settings/connections?edit={{.ID}}#connection-editor">{{icon "pencil"}}{{t "admin.connections.edit"}}</a>
+  </div>
+  <div class="operations-history">
+    <h3>{{t "admin.operations.history"}}</h3>
+    {{if .TestHistory}}
+    <ul>
+      {{range .TestHistory}}
+      <li>{{template "partials/operations-test-status" .Status}}{{datetime .At}}{{if .DurationMS}}<bdi>{{.DurationMS}} ms</bdi>{{end}}</li>
+      {{end}}
+    </ul>
+    {{else if .TestedAt}}
+    <ul><li>{{template "partials/operations-test-status" .TestStatus}}{{datetime .TestedAt}}</li></ul>
+    {{else}}<p>{{t "admin.operations.history_empty"}}</p>{{end}}
+  </div>
+</section>
+{{end}}
+
+{{define "partials/operations-test-status"}}{{template "partials/connection-test-lamp" .}}<strong>{{if eq . "pass"}}{{t "connectiontable.result_pass"}}{{else if eq . "fail"}}{{t "connectiontable.result_fail"}}{{else}}{{t "admin.connectionworkflow.needs_test"}}{{end}}</strong>{{end}}
+
+{{define "partials/operations-footer"}}
+<footer class="operations-status" aria-label="{{t "admin.operations.status"}}">
+  <a href="/admin/account#sessions">{{icon "monitor"}}{{t "account.sessions.title"}}</a>
+  {{with .}}<span>{{icon "clock"}}{{t "admin.operations.last_check"}} {{datetime .}}</span>{{end}}
+  {{if can "settings.manage"}}<a class="operations-mobile-mail" href="/admin/settings/mail">{{icon "mail"}}{{t "admin.operations.mail"}}</a>{{end}}
+  <button type="button" data-gp-palette-open aria-haspopup="dialog" aria-controls="gp-palette" title="{{t "palette.open"}}">{{icon "command"}}{{t "palette.open"}}</button>
+</footer>
+{{end}}

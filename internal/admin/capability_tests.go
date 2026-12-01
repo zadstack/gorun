@@ -90,7 +90,9 @@ func (h *handlers) registerCapabilityObservations() {
 			if err != nil {
 				return observe.Result{}, errors.New("credentials unreadable with the current site secret key")
 			}
+			started := time.Now()
 			result, probeErr := probeConnection(ctx, c, secrets)
+			result.DurationMS = time.Since(started).Milliseconds()
 			// Keep the legacy fields on the profile in step (compare-and-swap on the revision).
 			if err := h.writeConnection(ctx, recordConnectionProbe(c, result, probeErr), revision, "connections.test", false); err != nil && !errors.Is(err, errConnectionConflict) {
 				return observe.Result{}, err

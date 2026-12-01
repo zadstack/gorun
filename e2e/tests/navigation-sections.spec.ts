@@ -4,22 +4,22 @@ for (const locale of ['en', 'ar'] as const) {
   test(`grouped navigation discovers pages and respects pins (${locale})`, async ({ page }) => {
     await page.goto('/admin');
     await setLocale(page, locale);
-    const sidebar = page.locator('[data-navigation-sections]');
-    expect(await sidebar.locator('[data-navigation-section]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-navigation-section')))).toEqual(['home', 'content', 'site', 'canvas', 'inbox', 'settings', 'commerce']);
+    const sidebar = page.locator('#admin-sidebar');
+    expect(await sidebar.locator('[data-navigation-section]').evaluateAll(nodes => nodes.map(n => n.getAttribute('data-navigation-section')))).toEqual(['home', 'content', 'inbox', 'commerce', 'canvas', 'operations', 'settings']);
     await page.goto('/admin/content/post/new');
     await expect(sidebar.locator('[data-navigation-section="content"] a')).toHaveAttribute('aria-current', 'true');
     await expect(page.locator('.admin-section-pages a[href="/admin/content/post"]')).toHaveAttribute('aria-current', 'page');
     await page.locator('[data-navigation-category="structure"]').click();
     await expect(page.locator('.admin-section-pages a[href="/admin/taxonomies"]')).toBeVisible();
-    await sidebar.locator('[data-navigation-section="site"] a').click();
+    await page.locator('[data-navigation-category="site-pages"]').click();
     await expect(page).toHaveURL(/\/admin\/website$/);
     await expect(page.locator('[data-website-group]')).toHaveCount(3);
-    await expect(page.locator('.admin-section-categories a')).toHaveCount(4);
-    await page.locator('[data-navigation-category="site-pages"]').click();
+    await expect(page.locator('.admin-section-categories [data-navigation-category]')).toHaveCount(6);
+    await expect(page.locator('.admin-section-categories a[aria-current]')).toHaveCount(0);
     await expect(page.locator('.admin-section-pages a[href="/admin/menus"]')).toBeVisible();
     await page.locator('[data-navigation-category="site-search"]').click();
     await page.locator('.admin-section-pages a[href="/admin/settings/seo"]').click();
-    await expect(sidebar.locator('[data-navigation-section="site"] a')).toHaveAttribute('aria-current', 'true');
+    await expect(sidebar.locator('[data-navigation-section="content"] a')).toHaveAttribute('aria-current', 'true');
     await sidebar.locator('[data-navigation-section="settings"] a').click();
     await page.locator('[data-navigation-category="team"]').click();
     await expect(page.locator('.admin-section-pages a[href="/admin/users"]')).toBeVisible();
@@ -40,13 +40,13 @@ for (const locale of ['en', 'ar'] as const) {
 test('tabs wrap on small screens and navigate without scripts', async ({ page, browser }) => {
   await page.setViewportSize({width: 320, height: 800});
   await page.goto('/admin/appearance/themes');
-  await expect(page.locator('[data-navigation-context="site"]')).toBeVisible();
+  await expect(page.locator('[data-navigation-context="content"]')).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   const context = await browser.newContext({javaScriptEnabled: false,storageState: '.auth/admin.json'});
   const plain = await context.newPage();
   await plain.goto(new URL('/admin', page.url()).href);
-  await plain.locator('[data-navigation-section="settings"] a').click();
-  await plain.locator('[data-navigation-category="system"]').click();
+  await plain.locator('[data-navigation-section="operations"] a').click();
+  await expect(plain).toHaveURL(/\/admin\/system\/operations$/);
   await plain.locator('.admin-section-pages a[href="/admin/system/jobs"]').click();
   await expect(plain).toHaveURL(/\/admin\/system\/jobs/);
   await context.close();

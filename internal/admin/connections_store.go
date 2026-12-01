@@ -57,6 +57,13 @@ func (h *handlers) writeConnectionTx(ctx context.Context, tx *sql.Tx, c connecti
 			if current.Version != expected {
 				return errConnectionConflict
 			}
+			if action == "connections.test" && len(c.TestHistory) == 1 {
+				history := current.TestHistory
+				if len(history) == 0 && current.TestedAt != "" && current.TestStatus != "" {
+					history = []connectionTestEntry{{At: current.TestedAt, Status: current.TestStatus, Issue: current.TestIssue}}
+				}
+				c.TestHistory = append(c.TestHistory, history[:min(len(history), 2)]...)
+			}
 		}
 		if remove {
 			_, err = tx.ExecContext(ctx, `DELETE FROM settings WHERE key=?`, connectionPrefix+c.ID)

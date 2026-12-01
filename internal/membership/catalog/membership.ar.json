@@ -1,1 +1,20 @@
-{"nav":"العضويات"}
+{
+  "nav": "العضويات",
+  "intro": "إدارة العضويات ومراجعة حالتها الفعلية حسب مدة العضوية وفترة السماح.",
+  "personal": "عضويتي",
+  "empty": "لا توجد عضويات مسجلة.",
+  "plan": "الخطة",
+  "recorded_status": "الحالة المسجلة",
+  "period_start": "بداية المدة (UTC)",
+  "period_end": "نهاية المدة (UTC)",
+  "grace_until": "نهاية فترة السماح (UTC)",
+  "cancel_at_period_end": "إيقاف التجديد في نهاية المدة",
+  "status.active": "نشطة",
+  "status.pending-renewal": "بانتظار التجديد",
+  "status.cancelled": "ملغاة",
+  "status.expired": "منتهية",
+  "status.suspended": "معلّقة",
+  "status.pending": "لم تبدأ بعد",
+  "status.grace": "في فترة السماح",
+  "status.invalid": "غير صالحة"
+}

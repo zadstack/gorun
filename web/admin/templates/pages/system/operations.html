@@ -1,0 +1,71 @@
+{{define "title"}}{{t "admin.operations.title"}}{{end}}
+{{define "content"}}
+{{template "partials/page-header" (dict "Title" (t "admin.operations.title") "Subtitle" (t "admin.operations.attention_summary"))}}
+<div class="operations-attention">
+  <section class="operations-panel" aria-labelledby="operations-stopped-heading">
+    <header class="operations-section-heading">
+      <h2 id="operations-stopped-heading">{{icon "list-checks"}}{{t "admin.operations.stopped_jobs"}} <bdi>({{.JobsTotal}})</bdi></h2>
+      {{if .Jobs}}<a class="btn btn-secondary" href="/admin/system/jobs?status=dead">{{t "admin.dashboard.view_all"}}</a>{{end}}
+    </header>
+    <ul class="operations-issue-list">
+    {{range .Jobs}}
+      <li data-operation-job="{{.ID}}">
+        <details>
+          <summary>
+            <span>{{if .LabelKey}}{{t .LabelKey}}{{else}}<bdi>{{.Kind}}</bdi>{{end}}</span>
+            <span class="operations-issue-meta">{{t "operator.attempts" .Attempts .MaxAttempts}} · {{datetime .UpdatedAt}}</span>
+          </summary>
+          <dl class="operations-issue-detail">
+            <dt>{{t "admin.jobs.last_error"}}</dt><dd dir="auto">{{or .LastError "—"}}</dd>
+            <dt>{{t "admin.common.id"}}</dt><dd><code dir="ltr">{{.ID}}</code></dd>
+          </dl>
+        </details>
+        {{if .Retryable}}<form method="post" action="/admin/system/jobs/{{.ID}}/retry">
+          <input type="hidden" name="_csrf" value="{{csrf}}">
+          <input type="hidden" name="back" value="/admin/system/operations">
+          <button class="btn btn-secondary" type="submit">{{icon "rotate-ccw"}}{{t "admin.jobs.retry"}}</button>
+        </form>{{end}}
+      </li>
+    {{else}}
+      <li><p>{{t "admin.operations.no_stopped_jobs"}}</p></li>
+    {{end}}
+    </ul>
+  </section>
+  {{if .CanViewErrors}}
+  <section class="operations-panel" aria-labelledby="operations-error-heading">
+    <header class="operations-section-heading">
+      <h2 id="operations-error-heading">{{icon "circle-alert"}}{{t "admin.operations.runtime_errors"}}</h2>
+      <a class="btn btn-secondary" href="/admin/system/errors">{{t "admin.dashboard.view_all"}}</a>
+    </header>
+    <ul class="operations-issue-list">
+    {{range .Errors}}
+      <li>
+        <details>
+          <summary>
+            <span>{{t (printf "errorinventory.code_%s" .Code)}}</span>
+            <span class="operations-issue-meta"><bdi>{{.Category}}</bdi> · {{datetime .LastAt}}</span>
+          </summary>
+          <dl class="operations-issue-detail">
+            <dt>{{t "errorinventory.last"}}</dt><dd>{{datetime .LastAt}}</dd>
+            <dt>{{t "errorinventory.status"}}</dt><dd>{{t (printf "errorinventory.status_%s" .Status)}}{{if .HTTPStatus}} · <bdi>HTTP {{.HTTPStatus}}</bdi>{{end}}</dd>
+          </dl>
+        </details>
+        <a class="btn btn-secondary" href="/admin/system/errors?source=runtime&amp;category={{.Category}}">{{t "errorinventory.open"}}</a>
+      </li>
+    {{else}}
+      <li><p>{{t "errorinventory.empty"}}</p></li>
+    {{end}}
+    </ul>
+  </section>
+  {{end}}
+  {{with .BackupIssue}}
+  <section class="operations-panel" aria-labelledby="operations-backup-heading">
+    <header class="operations-section-heading">
+      <h2 id="operations-backup-heading">{{icon "archive"}}{{t "admin.dashboardattention.backups"}}</h2>
+      <a class="btn btn-secondary" href="/admin/system/backups">{{t "admin.dashboardattention.review_backups"}}</a>
+    </header>
+    <p>{{t .}}</p>
+  </section>
+  {{end}}
+</div>
+{{end}}
