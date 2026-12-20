@@ -8,22 +8,22 @@ require (
 	github.com/BurntSushi/toml v1.6.0
 	github.com/go-chi/chi/v5 v5.5.0
 	github.com/go-webauthn/webauthn v0.18.2
-	github.com/google/jsonschema-go v0.4.3
+	github.com/google/jsonschema-go v0.4.4
 	github.com/google/uuid v1.6.0
 	github.com/microcosm-cc/bluemonday v1.0.27
 	github.com/minio/sio v0.5.1
-	github.com/modelcontextprotocol/go-sdk v1.8.0
+	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/oklog/ulid/v2 v2.1.2
-	github.com/oschwald/maxminddb-golang/v2 v2.9.1
-	github.com/pb33f/libopenapi v0.44.0
+	github.com/oschwald/maxminddb-golang/v2 v2.10.0
+	github.com/pb33f/libopenapi v0.45.5
 	github.com/stripe/stripe-go/v82 v82.5.1
-	golang.org/x/crypto v0.59.0
-	golang.org/x/image v0.48.0
-	golang.org/x/net v0.63.0
+	golang.org/x/crypto v0.62.0
+	golang.org/x/image v0.49.0
+	golang.org/x/net v0.65.0
 	golang.org/x/sync v0.25.0
-	golang.org/x/sys v0.50.0
-	golang.org/x/text v0.44.0
-	modernc.org/sqlite v1.63.0
+	golang.org/x/sys v0.51.0
+	golang.org/x/text v0.45.0
+	modernc.org/sqlite v1.64.0
 	rsc.io/qr v0.2.0
 )
 
